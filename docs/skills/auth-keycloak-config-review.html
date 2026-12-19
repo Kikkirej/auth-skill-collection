@@ -1,0 +1,51 @@
+<p>Reviews your Keycloak realms from exports and writes a Markdown report with findings, fixes and policy compliance.</p>
+
+<h2>What you can ask</h2>
+<ul class="prompts">
+<li>Review our Keycloak configuration.</li>
+<li>Check this realm-export.json against our auth policy.</li>
+<li>Which Keycloak clients still allow the password grant or work without PKCE?</li>
+<li>Which service accounts have admin rights in our realms?</li>
+</ul>
+
+<h2>When it helps</h2>
+<ul>
+<li>You want to check Keycloak before going live, after an upgrade or for an audit.</li>
+<li>You are taking over a server and need to know what is configured.</li>
+<li>Your realms have grown over the years and nobody is sure which clients are still safe.</li>
+</ul>
+
+<h2 id="export">How to export your realms</h2>
+<p>The skill needs one export of <strong>every realm, including <code>master</code></strong>. The <code>master</code> realm controls the whole server, and its export shows whether another realm is missing.</p>
+<ol>
+<li>Sign in to the Admin Console and select the realm.</li>
+<li>Open <strong>Realm settings</strong>.</li>
+<li>At the top right, open <strong>Action</strong> and choose <strong>Partial export</strong>.</li>
+<li>Turn on <strong>Include groups and roles</strong> and <strong>Include clients</strong>.</li>
+<li>Click <strong>Export</strong> and rename the file after the realm, because every export is called <code>realm-export.json</code>.</li>
+</ol>
+<p>Put the files into one folder that is not in version control. With many clients or groups, an export can slow the server down for a while, so choose a quiet time.</p>
+
+<h2>Why not the command line?</h2>
+<p>An export with <code>kc.sh export</code> contains client secrets, private signing keys and, unless you leave them out, users with their password hashes. The Admin Console masks client secrets and similar fields, and leaves out users and keys. Nearly everything the review checks is still there.</p>
+<p>Keycloak masks only the fields it knows. If someone has put a secret into a custom attribute or a mapper, it is exported in plain text. A helper script looks for such values before the agent opens the files. It reports where they are, never what they are, and writes copies without them.</p>
+
+<h2>What is in the report</h2>
+<ol>
+<li><strong>Summary</strong>: the result for each realm, what to fix first and what a fix could break.</li>
+<li><strong>Policy compliance</strong>: which requirements are not met, and by which clients.</li>
+<li><strong>Other findings</strong>: for example a service account that can administer the realm, or an unencrypted LDAP connection.</li>
+<li><strong>Configuration overview</strong>: clients, service accounts, admin roles and identity providers of each realm.</li>
+</ol>
+<p>What is already good is in an appendix. Your team can accept findings in the file <code>.auth-exceptions</code>, as with <a href="auth-spring-security-review.html#accept">auth-spring-security-review</a>.</p>
+
+<h2>What it cannot see</h2>
+<ul>
+<li>Which people have admin rights or have set up a second factor, because users are not in the export.</li>
+<li>The server configuration, such as HTTPS, the proxy or whether the Admin Console can be reached from the internet.</li>
+<li>How your applications handle tokens and sessions.</li>
+</ul>
+<p>The report lists these points and who can answer them. The skill does not connect to your server and does not change its settings.</p>
+
+<h2>Which policy rules it follows</h2>
+<p>The skill reads three parts of your <a href="auth-policy.html">auth policy</a>: <a href="auth-policy.html?scope=provider#parameters">provider rules</a>, <a href="auth-policy.html?scope=client#parameters">client rules</a> for the registered clients, and <a href="auth-policy.html?scope=account#parameters">account rules</a> if users have passwords in Keycloak.</p>
