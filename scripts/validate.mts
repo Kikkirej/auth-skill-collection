@@ -76,6 +76,7 @@ for (const folder of names) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) || name.length > 64) {
     errors.push(`${file}: name must be kebab-case, max 64 chars (got '${name}')`);
   }
+  if (!name.startsWith("auth-")) errors.push(`${file}: name must start with 'auth-' (got '${name}')`);
   if (name !== folder) errors.push(`${file}: name '${name}' must equal directory name '${folder}'`);
   if (!SEMVER.test(frontmatter.get("metadata.version") ?? "")) {
     errors.push(`${file}: metadata.version must be a semantic version like 1.0.0`);

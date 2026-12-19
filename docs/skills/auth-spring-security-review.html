@@ -1,0 +1,52 @@
+<p>Reviews the Spring Security setup of your project and writes a Markdown report with everything it finds.</p>
+
+<h2>What you can ask</h2>
+<ul class="prompts">
+<li>Review our Spring Security configuration and write a report.</li>
+<li>Does this Spring Boot app comply with our auth policy?</li>
+<li>Which endpoints of this service are public, and what protects the others?</li>
+<li>Review again and show what changed since the last report.</li>
+<li>Accept finding F3 until the end of June.</li>
+</ul>
+
+<h2>When it helps</h2>
+<ul>
+<li>You want to check a Spring application before a release or an audit.</li>
+<li>You are taking over a project and need to know what is secured, and how.</li>
+<li>You have changed the policy and want to see which settings no longer fit.</li>
+</ul>
+<p>It covers servlet and WebFlux applications, configured in Java, Kotlin or XML.</p>
+
+<h2>What is in the report</h2>
+<ol>
+<li><strong>Summary</strong>: the result, the number of findings, what to fix first and what changed since the last report.</li>
+<li><strong>Policy compliance</strong>: which policy files apply, and whether each requirement is met.</li>
+<li><strong>Other findings</strong>: errors, warnings and notes, such as disabled CSRF protection, a client secret in the repository or a self-made API key check. Each one names the place in the code, a fix, the effort, and matching CWE and OWASP ASVS numbers where there are any.</li>
+<li><strong>Auth configuration</strong>: how users sign in, with a diagram, where client secrets are stored, which rule protects which path, what each role can do, which services the app calls, what is logged and how environments differ.</li>
+</ol>
+<p>What is already good is in an appendix: positive findings and all policy requirements that are met. The first sections show only what needs attention.</p>
+<p>The report is saved as <code>spring-security-report.md</code> in your project unless you name another file. It describes weaknesses, so think about who can read it before you commit it.</p>
+
+<h2 id="accept">Accept a risk</h2>
+<p>If you decide to live with a finding, ask your agent to accept it. The agent needs a reason and who accepts it, and records both in <code>.auth-exceptions</code> in your project root. You can also edit the file yourself:</p>
+<pre><code>{
+  "schemaVersion": 1,
+  "accepted": [
+    {
+      "finding": "custom-api-key@ApiKeyFilter",
+      "severity": "warning",
+      "reason": "Legacy warehouse scanner cannot use OAuth2. Replaced in Q2.",
+      "acceptedBy": "Security team",
+      "accepted": "2026-12-19",
+      "expires": "2027-06-30"
+    }
+  ]
+}</code></pre>
+<p>The value of <code>finding</code> is the key shown with each finding. Accepted findings stay in the report, marked as accepted, but no longer affect the result. They count again after the end date, or if they become more severe. The <a href="auth-policy.html">fixed policy rules</a>, such as token validation, cannot be accepted.</p>
+<p>Commit this file, so that your team can review what has been accepted.</p>
+
+<h2>What it cannot see</h2>
+<p>The skill reads code and configuration. It does not change your code or start your application, and it does not replace a penetration test. Settings that live elsewhere, such as token lifetimes at your identity provider, are listed as not verifiable.</p>
+
+<h2>Which policy rules it follows</h2>
+<p>The skill reads the parts of your <a href="auth-policy.html">auth policy</a> that match your application: <a href="auth-policy.html?scope=client#parameters">client rules</a> for login and sessions, <a href="auth-policy.html?scope=api#parameters">API rules</a> for tokens and access control, <a href="auth-policy.html?scope=account#parameters">account rules</a> if it stores passwords, and <a href="auth-policy.html?scope=provider#parameters">provider rules</a> if it is an authorization server.</p>

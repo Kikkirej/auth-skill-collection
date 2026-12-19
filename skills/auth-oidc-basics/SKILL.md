@@ -1,8 +1,8 @@
 ---
-name: oidc-basics
+name: auth-oidc-basics
 description: Core OpenID Connect concepts and safe defaults for implementing or reviewing login flows. Use when adding OIDC login, choosing between authorization code and other flows, validating ID tokens, or debugging redirect, nonce, state or issuer errors.
 metadata:
-  version: 1.1.0
+  version: 2.0.0
 ---
 
 # OIDC basics

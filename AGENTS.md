@@ -16,7 +16,7 @@ Collection of authentication/authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC)
 
 ## Adding or changing a skill
 
-1. `skills/<kebab-name>/SKILL.md` with frontmatter `name` (== folder name, kebab-case, <= 64 chars), `description` (<= 1024 chars; say what it does and when to use it) and `metadata.version` (semver, start at `1.0.0`).
+1. `skills/auth-<name>/SKILL.md` with frontmatter `name` (== folder name, starts with `auth-`, kebab-case, <= 64 chars), `description` (<= 1024 chars; say what it does and when to use it) and `metadata.version` (semver, start at `1.0.0`).
 2. Keep the body concise; move long material to `references/`.
 3. Add a `## Policy` section with `Policy scope:` (see README.adoc, Adding a skill). Refer to policy parameters instead of hard-coding numbers they cover.
 4. Create/update the docs page `docs/skills/<name>.html`.
@@ -26,6 +26,7 @@ Collection of authentication/authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC)
 
 ## Rules
 
+- Every skill name starts with `auth-` (for example `auth-oidc-basics`), so that users find all skills of the collection together. `scripts/validate.mts` enforces this. Renaming a published skill is a major change.
 - No secrets, tokens, or real tenant/customer data in examples; use placeholders (`example.com`, `CLIENT_ID`).
 - Skills must be security-correct by default (PKCE, validate `iss`/`aud`/`exp`/`nonce`, no `alg: none`, no implicit flow).
 - Every skill follows the shared policy (`skills/auth-policy/`) and checks only the entries in its scope. New parameters need a description, scopes and a default in the schema and default policy. A changed default value is a major change of `auth-policy`.

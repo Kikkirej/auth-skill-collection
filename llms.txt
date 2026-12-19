@@ -40,7 +40,7 @@ Use the agent name from the table. Existing non-link folders are skipped with a 
 
 ## 4. Verify and report
 
-Check that `<skills directory>/oidc-basics/SKILL.md` exists. Tell the user which skills were installed (every folder under `skills/`), where they were linked, and that a restart or a new session of the agent may be needed before the skills show up.
+Check that `<skills directory>/auth-oidc-basics/SKILL.md` exists. Tell the user which skills were installed (every folder under `skills/`), where they were linked, and that a restart or a new session of the agent may be needed before the skills show up.
 
 Also check for a runtime: the helper scripts need Node.js 22.18 or newer, or Bun. The install scripts print a warning if neither is found. Pass that warning on to the user clearly, with the links https://nodejs.org and https://bun.sh: the skills work, but helper scripts such as the auth policy check will not run. Do not install a runtime without asking.
 
