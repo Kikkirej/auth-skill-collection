@@ -124,6 +124,7 @@ Start your agent and ask it to list available skills; `auth-oidc-basics` should 
 | `auth-keycloak-config-review` | 1.1.0 | Review Keycloak realm exports against the policy and for risky settings, and write a Markdown report.
 | `auth-keycloak-external-check` | 1.0.0 | Check a Keycloak server from the outside by its URL: TLS and cipher suites, reachable admin pages and endpoints, realm metadata and login page. Writes a Markdown report.
 | `auth-spring-security-review` | 1.3.0 | Review a Spring Security setup against the policy and for antipatterns, and write a Markdown report.
+| `auth-code-review` | 1.0.0 | Review the authentication and authorization of any project in any language or framework, delegating to specialised skills where they exist, and write a Markdown report.
 | `auth-spring-security-setup` | 1.0.0 | Set up or fix Spring Security according to the policy, with tests for every change.
 |===
 
