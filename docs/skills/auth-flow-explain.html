@@ -1,0 +1,43 @@
+<p>Explains how login and token flows work in your system. It rebuilds them from access logs or a HAR file from the browser, draws a sequence diagram of who talks to whom, and writes a Markdown report. Without logs, it draws the flow from your configuration and says so.</p>
+
+<h2>What you can ask</h2>
+<ul class="prompts">
+<li>Explain how a user logs in to our shop app. The logs of the proxy and of Keycloak are in logs/, and the login happened around 14:30.</li>
+<li>Here is a HAR file of our login. Draw the flow and tell me what each request is for.</li>
+<li>Which clients use our identity provider, and how? Look at last week's access log.</li>
+<li>Why do some logins end with an error? Show me the steps before it.</li>
+<li>Draw our login flow from the configuration. We have no logs.</li>
+</ul>
+
+<h2>When it helps</h2>
+<ul>
+<li>You take over a system and want to know how its single sign-on really works.</li>
+<li>You document an architecture, or prepare a review, and need a diagram that matches reality.</li>
+<li>You wonder which applications still use an old flow, or why a login fails.</li>
+</ul>
+
+<h2>What you need</h2>
+<ul>
+<li><strong>Logs</strong> of the identity provider, and best also of the application, for the same short period. Access logs of nginx, Apache, Traefik, Caddy and similar servers work, and so do HAR files. Name each file after its server, for example <code>idp.log</code>.</li>
+<li>The <strong>question</strong>: one flow, or the whole landscape.</li>
+</ul>
+<p>Logs contain addresses, user names and sometimes codes or tokens in URLs. Share only the slice you need. The skill reads files only: it sends no requests and no data to other services, and it shows no codes, tokens or addresses in its output.</p>
+
+<h2>What you get</h2>
+<ul>
+<li>A <strong>diagram</strong> for each kind of flow, in Mermaid, which GitHub, GitLab and many editors show.</li>
+<li>A <strong>plain explanation</strong> of each step: the endpoint, the parameters that matter, and what they protect.</li>
+<li>A <strong>table of clients</strong>: which flow, with or without PKCE, how often a login ends well or in an error.</li>
+<li>A short list of <strong>things that look wrong</strong>, such as the implicit flow, a missing PKCE, tokens in URLs, an unencrypted redirect or a reused code.</li>
+</ul>
+
+<h2>What it cannot see</h2>
+<ul>
+<li>Request bodies, passwords and headers: access logs do not contain them. Only a HAR file shows the grant type of a token request.</li>
+<li>Whether tokens are checked properly, and what an API does with them.</li>
+<li>Which login a token request belongs to: the link is inferred from order and time, and the report says so.</li>
+</ul>
+<p>It explains; it does not review. For a security review of the application use <a href="auth-code-review.html">auth-code-review</a>, and for the provider <a href="auth-oidc-external-check.html">auth-oidc-external-check</a>.</p>
+
+<h2>Which policy rules it follows</h2>
+<p>The skill compares what it sees with a few rules of your <a href="auth-policy.html">auth policy</a> that logs can show: the <a href="auth-policy.html?scope=client#parameters">allowed grants</a>, pushed authorization requests, loopback redirects and tokens in URLs. All other rules are listed as not visible.</p>

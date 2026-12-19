@@ -165,7 +165,9 @@ function scopeRows(): string {
 /** Groups of the skill list on the start page. The end of the name decides; the last group takes the rest. */
 const KINDS = [
   { id: "review", title: "Review and check", text: "Look at what you have and write a report.", names: /-(review|check)$/ },
+  { id: "explain", title: "Explain and draw", text: "Understand how a system works and get a diagram.", names: /-explain$/ },
   { id: "setup", title: "Set up and fix", text: "Change your project so that it follows the policy.", names: /-setup$/ },
+  { id: "design", title: "Design", text: "Decide how it should work before you build it.", names: /-design$/ },
   { id: "basics", title: "Policy and basics", text: "Set your rules and get the concepts right.", names: /^/ },
 ].map((kind) => ({ ...kind, rows: [] as string[] }));
 

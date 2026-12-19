@@ -126,6 +126,8 @@ Start your agent and ask it to list available skills; `auth-oidc-basics` should 
 | `auth-keycloak-external-check` | 1.0.0 | Check a Keycloak server from the outside by its URL: TLS and cipher suites, reachable admin pages and endpoints, realm metadata and login page. Writes a Markdown report.
 | `auth-spring-security-review` | 1.3.0 | Review a Spring Security setup against the policy and for antipatterns, and write a Markdown report.
 | `auth-code-review` | 1.0.0 | Review the authentication and authorization of any project in any language or framework, delegating to specialised skills where they exist, and write a Markdown report.
+| `auth-flow-explain` | 1.0.0 | Explain login and token flows by rebuilding them from access logs or a HAR file (or from configuration), and draw them as sequence diagrams in a Markdown report.
+| `auth-authz-design` | 1.0.0 | Design authorization (RBAC, ABAC, ReBAC): roles, permissions, tenants and enforcement points, checked against the policy, written as a design document.
 | `auth-spring-security-setup` | 1.0.0 | Set up or fix Spring Security according to the policy, with tests for every change.
 |===
 
@@ -194,7 +196,7 @@ Before giving advice or changing code, resolve the policy as described in [auth-
 ----
 . Keep `SKILL.md` short. Put long material in `references/` and scripts in `scripts/` inside the skill folder and link to them.
 . Set `Policy scope:` to one or more of `client`, `provider`, `api`, `account`, `keycloak` (comma-separated). To narrow it, add a line such as `Policy keys: tokens, session.idleTimeout`.
-. Describe the skill for people in `docs/skills/<name>.html`: purpose, when to use it, example prompts and policy scope. This is an HTML fragment; do not copy the skill's instructions. Start it with a one-sentence `<p>` summary and put the example prompts in `<ul class="prompts">`, the best one first: the start page shows the summary and the first prompt, and its search covers all prompts. The end of the skill name decides the group on the start page: `-review` and `-check`, `-setup`, or everything else.
+. Describe the skill for people in `docs/skills/<name>.html`: purpose, when to use it, example prompts and policy scope. This is an HTML fragment; do not copy the skill's instructions. Start it with a one-sentence `<p>` summary and put the example prompts in `<ul class="prompts">`, the best one first: the start page shows the summary and the first prompt, and its search covers all prompts. The end of the skill name decides the group on the start page: `-review` and `-check`, `-setup`, `-design`, or everything else.
 . Run `node scripts/validate.mts` and `node --test "tests/*.test.mts"` (Node.js 22.18+), or `bun scripts/validate.mts` and `bun test` (Bun 1.5+). There is nothing to install first. GitHub Actions runs both variants on Linux, macOS and Windows.
 . Add a row to the skill table above.
 . Version following https://semver.org[Semantic Versioning]: set `metadata.version` in the skill (new skills start at `1.0.0`; patch = wording fixes, minor = compatible additions, major = changed or removed guidance). Then bump `version` in `.claude-plugin/plugin.json` *and* `.claude-plugin/marketplace.json` (keep them equal) by the highest change in the release (a new skill is at least minor). Plugin users only see updates when the collection version changes.
