@@ -40,7 +40,7 @@ You need:
 - the **base URL**, including a path such as `/auth` if there is one
 - the **realms** users sign in to. Look in the project (`issuer`, `issuer-uri`) or ask. Never guess names. Without one, metadata, keys and login page are not checked.
 - **where the check runs**. From an office network, a VPN or the server itself, the admin pages may be reachable on purpose and the result says nothing about the internet. Ask, unless it is obvious. If it is the wrong place, let the user run the helper elsewhere and send you the output.
-- optional: a **client ID with one of its registered redirect URIs**, to check PKCE, the implicit flow and redirect URIs. Needed for the login page too if the built-in client `account-console` is off.
+- optional: a **client ID with one of its registered redirect URIs**, to check PKCE, the implicit flow and redirect URIs. Needed for the login page too if the built-in client `account-console` is off. If the user knows only the address of the application, open it without signing in and without following redirects to other hosts: the redirect to Keycloak contains `client_id` and `redirect_uri`.
 
 Tell the user that the check appears in the server's log, and that a firewall may react to it.
 
