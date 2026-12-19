@@ -13,7 +13,9 @@
 <p class="lead">Authentication and authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC) for AI coding agents. One package, installed and updated together, works with Claude Code, Codex, Cursor and GitHub Copilot.</p>
 
 <h2 id="install">Install</h2>
-<p>Pick your agent. All options install every skill in the collection.</p>
+<p>Easiest: paste this into your agent. It reads the instructions and installs everything for you.</p>
+<div class="prompt"><code id="agent-prompt">Install the Auth Skill Collection for me by reading https://raw.githubusercontent.com/Kikkirej/auth-skill-collection/main/llms.txt</code><button data-copy="agent-prompt">Copy</button></div>
+<p>Or pick your agent below. All options install every skill in the collection.</p>
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="any">Any agent (npx)</button>
   <button role="tab" aria-selected="false" data-tab="claude">Claude Code</button>
@@ -70,23 +72,32 @@ cd auth-skill-collection &amp;&amp; scripts/install.sh --agent copilot</code></p
 cd auth-skill-collection
 scripts/install.sh --target /path/to/agent/skills</code></pre>
 <p>Update: <code>git pull</code>. Uninstall: add <code>--uninstall</code>.</p>
+<p>On Windows, use PowerShell in the clone for every manual install, also for the agents in the other tabs. It uses directory junctions and needs no admin rights. Agents: <code>claude</code>, <code>codex</code>, <code>copilot</code>, <code>cursor</code>.</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Agent claude
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Target C:\path\to\skills</code></pre>
+<p>Uninstall: add <code>-Uninstall</code>.</p>
 </div>
 
 <h2 id="skills">Skills</h2>
 <table>
-<thead><tr><th>Skill</th><th>Description</th></tr></thead>
+<thead><tr><th>Skill</th><th>Version</th><th>Description</th></tr></thead>
 <tbody>
 <!--SKILLS-->
 </tbody>
 </table>
 
+<h2 id="policy">Policy</h2>
+<p>All skills follow one auth policy: a JSON file with requirements such as password rules and token lifetimes. A safe default is included. Override it per project, or share one policy between projects. Each skill checks only the entries for its own area. See <a href="skills/auth-policy.html">auth-policy</a> for setup and <a href="skills/auth-policy.html#parameters">all parameters</a>.</p>
+
 <h2 id="add">Add a skill</h2>
 <ol>
 <li>Create <code>skills/&lt;kebab-name&gt;/SKILL.md</code> with frontmatter <code>name</code> (equal to the folder name) and <code>description</code> (what it does and when to use it).</li>
 <li>Keep the body short; put long material in <code>references/</code> next to it.</li>
-<li>Run <code>scripts/validate.sh</code>.</li>
-<li>Bump the version in <code>.claude-plugin/plugin.json</code> and <code>marketplace.json</code>.</li>
-<li>Open a pull request. This page and the skill table are generated from the <code>SKILL.md</code> files.</li>
+<li>Add a <code>## Policy</code> section with the skill's policy scope.</li>
+<li>Describe the skill for people in <code>docs/skills/&lt;name&gt;.html</code>.</li>
+<li>Run <code>scripts/validate.sh</code> and the tests.</li>
+<li>Set <code>metadata.version</code> in the skill (<a href="https://semver.org">semver</a>, new skills start at <code>1.0.0</code>), then bump the collection version in <code>.claude-plugin/plugin.json</code> and <code>marketplace.json</code>.</li>
+<li>Open a pull request. The skill table on this page is generated from the <code>SKILL.md</code> files.</li>
 </ol>
 <p>Details: <a href="https://github.com/Kikkirej/auth-skill-collection#adding-a-skill">README</a>.</p>
 
@@ -98,6 +109,7 @@ function show(id){tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.tab==
 document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+id);}
 tabs.forEach(t=>t.onclick=()=>{show(t.dataset.tab);history.replaceState(null,'','#'+t.dataset.tab)});
 if(tabs.some(t=>t.dataset.tab===location.hash.slice(1)))show(location.hash.slice(1));
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}));
 document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.className='copy';b.textContent='Copy';
 b.onclick=()=>navigator.clipboard.writeText(pre.innerText).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)});pre.appendChild(b);});
 </script>

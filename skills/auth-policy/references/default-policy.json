@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "oauth": {
+    "allowedGrants": ["authorization_code", "refresh_token", "client_credentials", "device_code"],
+    "clientAuthMethods": ["private_key_jwt", "tls_client_auth", "client_secret_basic"],
+    "clientSecretMaxAge": "P180D",
+    "authorizationCodeMaxLifetime": "PT1M",
+    "requirePushedAuthorizationRequests": false,
+    "allowHttpLoopbackRedirect": true,
+    "requireConsentForThirdParty": true,
+    "requireRpInitiatedLogout": true,
+    "requireBackchannelLogout": false
+  },
+  "tokens": {
+    "accessTokenMaxLifetime": "PT10M",
+    "idTokenMaxLifetime": "PT10M",
+    "refreshTokenIdleLifetime": "P7D",
+    "refreshTokenMaxLifetime": "P30D",
+    "refreshTokenRotation": true,
+    "refreshTokenReuseDetection": true,
+    "senderConstrained": "preferred",
+    "maxClockSkew": "PT60S",
+    "browserStorage": "bff_cookie",
+    "requireRevocationOnLogout": true,
+    "allowTokenInUrl": false
+  },
+  "keys": {
+    "allowedSigningAlgorithms": ["ES256", "PS256", "EdDSA", "RS256"],
+    "minRsaBits": 2048,
+    "signingKeyMaxAge": "P90D",
+    "rotationOverlap": "P7D",
+    "jwksCacheMaxAge": "PT1H",
+    "privateKeyStorage": "secret_manager"
+  },
+  "session": {
+    "idleTimeout": "PT1H",
+    "absoluteTimeout": "PT24H",
+    "regenerateIdOnLogin": true,
+    "cookieSecure": true,
+    "cookieHttpOnly": true,
+    "cookieSameSite": "Lax",
+    "cookieHostPrefix": true,
+    "maxConcurrentSessions": null,
+    "revokeOnPasswordChange": true,
+    "allowRememberMe": false
+  },
+  "password": {
+    "allowed": true,
+    "minLength": 15,
+    "minLengthWithMfa": 8,
+    "maxLengthAtLeast": 64,
+    "requireCharacterClasses": [],
+    "blockCommonAndBreached": true,
+    "blockContextWords": true,
+    "maxAge": null,
+    "historyCount": 0,
+    "allowPasteAndManagers": true,
+    "hashAlgorithms": ["argon2id", "scrypt", "bcrypt"],
+    "argon2id": {
+      "memoryKiB": 19456,
+      "iterations": 2,
+      "parallelism": 1
+    }
+  },
+  "mfa": {
+    "requiredFor": "admin",
+    "allowedMethods": ["passkey", "security_key", "totp", "push_number_matching"],
+    "phishingResistantFor": "admin",
+    "stepUpMaxAuthAge": "PT15M",
+    "stepUpActions": ["change_credentials", "change_mfa", "change_email", "admin_action"],
+    "rememberDeviceMaxAge": "PT0S",
+    "recoveryCodes": 10
+  },
+  "loginProtection": {
+    "maxFailedAttempts": 10,
+    "failureWindow": "PT15M",
+    "lockoutMode": "progressive_delay",
+    "lockoutDuration": "PT15M",
+    "rateLimitPerIpPerMinute": 20,
+    "preventUserEnumeration": true,
+    "notifyOnNewDevice": true
+  },
+  "recovery": {
+    "resetLinkMaxLifetime": "PT15M",
+    "resetLinkSingleUse": true,
+    "requireVerifiedEmail": true,
+    "requireMfaOnReset": true,
+    "revokeSessionsOnReset": true,
+    "allowSecurityQuestions": false,
+    "notifyOnCredentialChange": true
+  },
+  "authorization": {
+    "model": "rbac",
+    "denyByDefault": true,
+    "enforceServerSide": true,
+    "requireObjectLevelChecks": true,
+    "requireTenantIsolation": true,
+    "roleSource": "idp_claims",
+    "maxPermissionStaleness": "PT10M",
+    "accessReviewInterval": "P90D",
+    "privilegedAccessMaxDuration": "PT8H",
+    "allowWildcardPermissions": false
+  },
+  "audit": {
+    "events": ["login_success", "login_failure", "logout", "mfa_change", "credential_change", "role_change", "access_denied", "token_reuse", "admin_action"],
+    "retention": "P365D",
+    "pseudonymiseIp": false,
+    "tamperEvident": true
+  },
+  "privacy": {
+    "allowedScopes": ["openid", "profile", "email"],
+    "allowPiiInAccessToken": false,
+    "subjectType": "public",
+    "inactiveAccountMaxAge": null
+  },
+  "transport": {
+    "minTlsVersion": "1.2",
+    "hstsMinMaxAge": "P365D",
+    "allowWildcardCorsOrigin": false,
+    "requireCsrfProtection": true
+  }
+}

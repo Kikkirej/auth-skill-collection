@@ -1,0 +1,19 @@
+<p>Helps your agent add, review and debug OpenID Connect login with safe defaults.</p>
+
+<h2>When to use it</h2>
+<ul>
+<li>Adding OIDC login to a web, mobile or server app</li>
+<li>Choosing the right flow</li>
+<li>Checking how an app validates ID tokens</li>
+<li>Finding the cause of redirect, <code>nonce</code>, <code>state</code> or issuer errors</li>
+</ul>
+
+<h2>Example prompts</h2>
+<ul>
+<li>"Add OIDC login to this app."</li>
+<li>"Review our ID token validation."</li>
+<li>"Login fails with <code>invalid_grant</code>. Why?"</li>
+</ul>
+
+<h2>Policy</h2>
+<p>Scope: <code>client</code>. The skill follows the client entries of your <a href="auth-policy.html">auth policy</a>, such as token lifetimes, allowed algorithms and session rules. It ignores entries for other areas, such as password rules.</p>

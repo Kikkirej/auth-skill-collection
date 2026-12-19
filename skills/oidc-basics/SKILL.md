@@ -1,11 +1,19 @@
 ---
 name: oidc-basics
 description: Core OpenID Connect concepts and safe defaults for implementing or reviewing login flows. Use when adding OIDC login, choosing between authorization code and other flows, validating ID tokens, or debugging redirect, nonce, state or issuer errors.
+metadata:
+  version: 1.1.0
 ---
 
 # OIDC basics
 
 Example skill showing the layout of this collection. Replace or extend it with real content.
+
+## Policy
+
+Policy scope: client
+
+Before giving advice or changing code, resolve the policy as described in [auth-policy](../auth-policy/SKILL.md#using-the-policy-from-another-skill) and read, check and report only the entries in this scope. Its values override numbers in this skill. If `auth-policy` is not installed, say so and use the defaults below.
 
 ## Defaults
 
@@ -15,10 +23,10 @@ Example skill showing the layout of this collection. Replace or extend it with r
 
 ## Validating an ID token
 
-1. Verify the signature against the provider's JWKS (match `kid`; allow only expected algorithms, never `none`).
+1. Verify the signature against the provider's JWKS (match `kid`; allow only `keys.allowedSigningAlgorithms` from the policy, never `none`).
 2. `iss` equals the configured issuer exactly.
 3. `aud` contains your client ID.
-4. `exp` is in the future and `iat` is plausible (allow small clock skew).
+4. `exp` is in the future and `iat` is plausible (allow at most `tokens.maxClockSkew`).
 5. `nonce` equals the value sent in the authorization request.
 
 ## Common failures

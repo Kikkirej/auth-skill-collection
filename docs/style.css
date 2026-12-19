@@ -15,4 +15,10 @@ pre code{padding:0;background:none}
 .panel[hidden]{display:none}
 .copy{position:absolute;top:.4rem;right:.4rem;font:12px system-ui;padding:.2rem .5rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:4px;cursor:pointer}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.45rem .6rem;vertical-align:top}
+.scroll{overflow-x:auto}.scroll table{min-width:46rem;table-layout:fixed;font-size:.85rem;overflow-wrap:anywhere}
+.scroll code{font-size:.8rem}.scroll th:nth-child(1){width:23%}.scroll th:nth-child(2){width:20%}.scroll th:nth-child(3){width:13%}.scroll th:nth-child(4){width:10%}
+h3 code{font-size:1.05rem}
 footer{color:var(--muted);margin-top:3rem;font-size:.9rem}
+.prompt{display:flex;align-items:center;justify-content:space-between;gap:1rem;border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem .6rem 1rem;margin:1rem 0;background:var(--code)}
+.prompt code{background:none;padding:0;word-break:break-word}
+.prompt button{font:13px system-ui;padding:.4rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;white-space:nowrap}

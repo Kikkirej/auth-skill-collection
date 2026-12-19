@@ -1,0 +1,62 @@
+<p>Creates, changes, checks and explains the policy that all skills in this collection follow. The policy is a JSON file with your security requirements: password rules, token lifetimes, MFA and more. Without one, the skills use the safe default shipped with the collection.</p>
+
+<h2>When to use it</h2>
+<ul>
+<li>Setting security requirements for one project or for many</li>
+<li>Checking a project against its policy</li>
+<li>Recording why a legacy system needs a weaker value</li>
+</ul>
+
+<h2>Example prompts</h2>
+<ul>
+<li>"Create an auth policy for this project."</li>
+<li>"Create a shared auth policy for all our projects."</li>
+<li>"Check this API against our auth policy."</li>
+</ul>
+
+<h2>A project policy</h2>
+<p>Save it as <code>auth-policy.json</code> in the repository root. List only what differs from the default.</p>
+<pre><code>{
+  "schemaVersion": 1,
+  "extends": "../company-policies/auth-policy.json",
+  "tokens": { "accessTokenMaxLifetime": "PT5M" },
+  "password": { "minLength": 12 },
+  "exceptions": [
+    { "path": "password.minLength", "reason": "Legacy directory limit", "expires": "2027-06-30" }
+  ]
+}</code></pre>
+<p>Durations use the ISO 8601 format: <code>PT5M</code> is 5 minutes, <code>P30D</code> is 30 days.</p>
+
+<h2>Sharing a policy between projects</h2>
+<p>Values come from three layers: the default, then the shared policy, then the project policy. A later layer overrides an earlier one. The shared policy has the same format and is taken from the first of these that is set:</p>
+<ol>
+<li><code>extends</code> in the project policy. Use forward slashes on every operating system.</li>
+<li>The <code>AUTH_POLICY_SHARED</code> environment variable, for example in CI.</li>
+<li><code>.auth-policy/auth-policy.json</code> in your home folder.</li>
+</ol>
+<p>The skills read local files only. Distribute a shared policy with git, for example as a checkout next to your projects or as a submodule.</p>
+
+<h2>Scopes</h2>
+<p>Each skill checks only the entries for its own area.</p>
+<table>
+<thead><tr><th>Scope</th><th>Covers</th></tr></thead>
+<tbody>
+<tr><td><code>client</code></td><td>An app using OIDC/OAuth, and its client registration</td></tr>
+<tr><td><code>provider</code></td><td>The identity provider or authorization server</td></tr>
+<tr><td><code>api</code></td><td>A resource server that validates tokens and authorizes requests</td></tr>
+<tr><td><code>account</code></td><td>User accounts, credentials and recovery</td></tr>
+</tbody>
+</table>
+
+<h2>Weaker values and fixed rules</h2>
+<p>Skills follow a value that is weaker than the layer below it, but warn you. An entry in <code>exceptions</code> records the reason and silences the warning until its end date.</p>
+<p>Some rules cannot be turned off: token validation, no unsigned tokens, PKCE, no implicit flow, exact redirect URIs, slow password hashes, no secrets in logs, and at least 8 characters per password.</p>
+
+<h2>Checking a policy</h2>
+<p>Your agent can do this for you. To run the check yourself, for example in CI, use Python 3.8 or newer from your project folder (on Windows, <code>py -3</code> instead of <code>python3</code>):</p>
+<pre><code>python3 path/to/auth-policy/scripts/policy.py check --strict</code></pre>
+<p><code>--strict</code> also fails on weaker values without a valid exception.</p>
+
+<h2 id="parameters">Parameters</h2>
+<p>"Stricter" shows which direction makes a value stricter. A dash means neither direction is stricter.</p>
+<!--POLICY-PARAMETERS-->
