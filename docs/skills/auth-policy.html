@@ -1,21 +1,15 @@
-<p>Creates, changes, checks and explains the policy that all skills in this collection follow. The policy is a JSON file with your security requirements: password rules, token lifetimes, MFA and more. Without one, the skills use the safe default shipped with the collection.</p>
+<p>Creates, changes, checks and explains the security policy that all skills in this collection follow.</p>
 
-<h2>When to use it</h2>
-<ul>
-<li>Setting security requirements for one project or for many</li>
-<li>Checking a project against its policy</li>
-<li>Recording why a legacy system needs a weaker value</li>
+<h2>What you can ask</h2>
+<ul class="prompts">
+<li>Create an auth policy for this project.</li>
+<li>Create a shared auth policy for all our projects.</li>
+<li>Check this API against our auth policy.</li>
 </ul>
 
-<h2>Example prompts</h2>
-<ul>
-<li>"Create an auth policy for this project."</li>
-<li>"Create a shared auth policy for all our projects."</li>
-<li>"Check this API against our auth policy."</li>
-</ul>
-
-<h2>A project policy</h2>
-<p>Save it as <code>auth-policy.json</code> in the repository root. List only what differs from the default.</p>
+<h2>The policy file</h2>
+<p>The policy is a JSON file with your security requirements: password rules, token lifetimes, MFA and more. Without one, the skills use the safe default shipped with the collection.</p>
+<p>Save yours as <code>auth-policy.json</code> in the repository root. List only what differs from the default.</p>
 <pre><code>{
   "schemaVersion": 1,
   "extends": "../company-policies/auth-policy.json",
@@ -27,8 +21,8 @@
 }</code></pre>
 <p>Durations use the ISO 8601 format: <code>PT5M</code> is 5 minutes, <code>P30D</code> is 30 days.</p>
 
-<h2>Sharing a policy between projects</h2>
-<p>Values come from three layers: the default, then the shared policy, then the project policy. A later layer overrides an earlier one. The shared policy has the same format and is taken from the first of these that is set:</p>
+<h2 id="share">Share a policy between projects</h2>
+<p>The project policy overrides the shared policy, and the shared policy overrides the default. Both files have the same format. The skills take the shared policy from the first of these that is set:</p>
 <ol>
 <li><code>extends</code> in the project policy. Use forward slashes on every operating system.</li>
 <li>The <code>AUTH_POLICY_SHARED</code> environment variable, for example in CI.</li>
@@ -36,28 +30,16 @@
 </ol>
 <p>The skills read local files only. Distribute a shared policy with git, for example as a checkout next to your projects or as a submodule.</p>
 
-<h2>Scopes</h2>
-<p>Each skill checks only the entries for its own area.</p>
-<table>
-<thead><tr><th>Scope</th><th>Covers</th></tr></thead>
-<tbody>
-<tr><td><code>client</code></td><td>An app using OIDC/OAuth, and its client registration</td></tr>
-<tr><td><code>provider</code></td><td>The identity provider or authorization server</td></tr>
-<tr><td><code>api</code></td><td>A resource server that validates tokens and authorizes requests</td></tr>
-<tr><td><code>account</code></td><td>User accounts, credentials and recovery</td></tr>
-</tbody>
-</table>
-
-<h2>Weaker values and fixed rules</h2>
-<p>Skills follow a value that is weaker than the layer below it, but warn you. An entry in <code>exceptions</code> records the reason and silences the warning until its end date.</p>
+<h2>Allow a weaker value</h2>
+<p>If a project sets a weaker value than the shared policy or the default, the skills use it but warn you. Add an entry to <code>exceptions</code> to record the reason. It silences the warning until its end date.</p>
 <p>Some rules cannot be turned off: token validation, no unsigned tokens, PKCE, no implicit flow, exact redirect URIs, slow password hashes, no secrets in logs, and at least 8 characters per password.</p>
 
-<h2>Checking a policy</h2>
+<h2>Check a policy</h2>
 <p>Your agent can do this for you. To run the check yourself, for example in CI, use Node.js 22.18 or newer, or Bun, from your project folder (with Bun, <code>bun</code> instead of <code>node</code>):</p>
 <pre><code>node path/to/auth-policy/scripts/policy.mts check --strict</code></pre>
 <p>If you see "command not found", "not recognized" or <code>Unknown file extension ".mts"</code>, Node.js is missing or too old. Install a current version from <a href="https://nodejs.org">nodejs.org</a>, or <a href="https://bun.sh">Bun</a>.</p>
 <p><code>--strict</code> also fails on weaker values without a valid exception.</p>
 
-<h2 id="parameters">Parameters</h2>
-<p>"Stricter" shows which direction makes a value stricter. A dash means neither direction is stricter.</p>
+<h2 id="parameters">All parameters</h2>
+<p>Each parameter belongs to one or more areas. A skill checks only the parameters of its own area.</p>
 <!--POLICY-PARAMETERS-->

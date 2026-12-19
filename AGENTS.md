@@ -8,7 +8,7 @@ Collection of authentication/authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC)
 - `.claude-plugin/plugin.json` and `marketplace.json` are packaging. Edit only `version` (keep both equal) unless packaging changes.
 - `scripts/validate.mts` validates skills and manifests; `scripts/build-docs.mts` builds the Pages site into `_site/` (ignored); `scripts/install.sh` (Linux, macOS) and `scripts/install.ps1` (Windows) link skills into agent dirs.
 - `skills/auth-policy/` owns the policy all skills follow: default, schema (parameters, scopes, stricter direction) and the helper `scripts/policy.mts`.
-- `docs/` holds the site templates and CSS, and `docs/skills/<name>.html` one page per skill. The skill table and the policy parameter tables are generated.
+- `docs/` holds the site templates, CSS and `site.js`, and `docs/skills/<name>.html` one page per skill. The skill list, policy demo, area table and parameter tables are generated.
 - `tests/` holds the unit tests; `.github/workflows/test.yml` runs them.
 - `package.json` states the required Node.js and Bun versions and script shortcuts. It has no packages.
 - `llms.txt` holds the agent-readable install instructions behind the "paste into your agent" prompt (README and site). Keep it in sync with the install scripts and agent directory table; its URL is on `main`, so do not rename it.
