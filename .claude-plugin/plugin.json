@@ -1,6 +1,6 @@
 {
   "name": "auth-skills",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Authentication and authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC) for AI coding agents.",
   "author": { "name": "Kikkirej" },
   "homepage": "https://kikkirej.github.io/auth-skill-collection/",

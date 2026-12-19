@@ -1,0 +1,162 @@
+/** Tests for the scripts in scripts/: validation, docs build and installation. */
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import {
+  cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, delimiter, dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const WINDOWS = process.platform === "win32";
+const SKILLS = readdirSync(join(ROOT, "skills")).sort();
+
+function run(command: string, args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv } = {}) {
+  const { status, stdout, stderr, error } = spawnSync(command, args, { encoding: "utf8", ...options });
+  return { status, output: `${stdout}${stderr}${error ?? ""}` };
+}
+
+/** Runs against a copy, so tests can break it and never touch the working tree. */
+function copyTest(name: string, body: (copy: string, temp: string) => void, options: { skip?: string | false } = {}) {
+  test(name, options, () => {
+    const temp = realpathSync(mkdtempSync(join(tmpdir(), "auth-skills-")));
+    try {
+      const copy = join(temp, "copy");
+      cpSync(ROOT, copy, {
+        recursive: true, filter: (path) => ![".git", "_site", "node_modules"].includes(basename(path)),
+      });
+      body(copy, temp);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  });
+}
+
+const validate = (copy: string) => run(process.execPath, [join(copy, "scripts", "validate.mts")]);
+
+copyTest("repository is valid", (copy) => {
+  const { status, output } = validate(copy);
+  assert.equal(status, 0, output);
+});
+
+copyTest("policy section is checked", (copy) => {
+  const skill = join(copy, "skills", "oidc-basics", "SKILL.md");
+  const original = readFileSync(skill, "utf8");
+  const line = "Policy scope: client";
+  for (const [old, replacement, message] of [
+    ["## Policy\n", "## Other\n", "missing '## Policy' section"],
+    [line, "Policy scope: everything", "'Policy scope:' must list"],
+    [line, "", "'Policy scope:' must list"],
+    [line, `${line}\nPolicy keys: tokens.nope`, "unknown policy key 'tokens.nope'"],
+    [line, `${line}\nPolicy keys: password`, "outside the scope"],
+  ]) {
+    assert.ok(original.includes(old));
+    writeFileSync(skill, original.replace(old, replacement));
+    const { status, output } = validate(copy);
+    assert.equal(status, 1, output);
+    assert.ok(output.includes(message), output);
+  }
+});
+
+copyTest("docs pages are checked", (copy) => {
+  const pages = join(copy, "docs", "skills");
+  renameSync(join(pages, "oidc-basics.html"), join(pages, "unknown.html"));
+  const { status, output } = validate(copy);
+  assert.equal(status, 1, output);
+  assert.match(output, /missing docs page/);
+  assert.match(output, /no skill with this name/);
+});
+
+copyTest("manifest versions are checked", (copy) => {
+  const manifest = join(copy, ".claude-plugin", "plugin.json");
+  writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, "utf8")), version: "99.0.0" }));
+  const { status, output } = validate(copy);
+  assert.equal(status, 1, output);
+  assert.match(output, /version mismatch/);
+});
+
+copyTest("docs build", (copy) => {
+  const { status, output } = run(process.execPath, [join(copy, "scripts", "build-docs.mts")]);
+  assert.equal(status, 0, output);
+  const read = (...path: string[]) => readFileSync(join(copy, "_site", ...path), "utf8");
+  for (const name of SKILLS) {
+    assert.ok(read("index.html").includes(`href="skills/${name}.html"`), name);
+    assert.ok(!read("skills", `${name}.html`).includes("<!--"), name);
+  }
+  assert.ok(read("skills", "auth-policy.html")
+    .includes("<code>accessTokenMaxLifetime</code></td><td><code>PT10M</code>"));
+});
+
+function install(
+  copy: string, home: string, option: "agent" | "target", value: string, uninstall = false, extra: NodeJS.ProcessEnv = {},
+): string {
+  const [command, args] = WINDOWS
+    ? ["powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(copy, "scripts", "install.ps1"),
+      `-${option}`, value, ...(uninstall ? ["-Uninstall"] : [])]] as const
+    : ["bash", [join(copy, "scripts", "install.sh"), `--${option}`, value,
+      ...(uninstall ? ["--uninstall"] : [])]] as const;
+  const { status, output } = run(command, [...args], { env: { ...process.env, HOME: home, ...extra } });
+  assert.equal(status, 0, output);
+  return output;
+}
+
+copyTest("install and uninstall", (copy, temp) => {
+  const target = join(temp, "agent", "skills");
+  mkdirSync(join(target, "own-skill"), { recursive: true });
+  for (let i = 0; i < 2; i++) install(copy, temp, "target", target); // installing again must work
+  for (const name of SKILLS) assert.ok(existsSync(join(target, name, "SKILL.md")), name);
+
+  // The helper must also start through the link that the installation created.
+  const helper = join(target, "auth-policy", "scripts", "policy.mts");
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: temp, USERPROFILE: temp };
+  delete env.AUTH_POLICY_SHARED;
+  const { status, output } = run(process.execPath, [helper, "check"], { cwd: temp, env });
+  assert.equal(status, 0, output);
+  assert.match(output, /OK: \d+ parameter/);
+
+  install(copy, temp, "target", target, true);
+  assert.deepEqual(readdirSync(target), ["own-skill"]);
+  assert.ok(existsSync(join(copy, "skills", "oidc-basics", "SKILL.md")));
+});
+
+copyTest("install warns about a missing or old runtime", (copy, temp) => {
+  // Fake programs that come first on the PATH, so the result does not depend on this machine.
+  const bin = join(temp, "bin");
+  mkdirSync(bin);
+  const pathName = Object.keys(process.env).find((name) => name.toUpperCase() === "PATH")!;
+  const env = { [pathName]: `${bin}${delimiter}${process.env[pathName]}` };
+  const fake = (name: string, version?: string, typescript = "") => {
+    const script = WINDOWS
+      ? version ? `@if "%~1"=="--version" (echo ${version}) else (echo ${typescript})\r\n` : "@exit /b 1\r\n"
+      : version ? `#!/bin/sh\nif [ "$1" = --version ]; then echo ${version}; else echo ${typescript}; fi\n`
+        : "#!/bin/sh\nexit 127\n";
+    writeFileSync(join(bin, WINDOWS ? `${name}.cmd` : name), script, { mode: 0o755 });
+  };
+  const target = join(temp, "skills");
+  const output = (uninstall = false) => install(copy, temp, "target", target, uninstall, env);
+
+  fake("node");
+  fake("bun");
+  const missing = output();
+  for (const text of ["WARNING", "not installed", "https://nodejs.org", "https://bun.sh"]) {
+    assert.ok(missing.includes(text), missing);
+  }
+  assert.ok(existsSync(join(target, "auth-policy", "SKILL.md"))); // a warning, not a failure
+  assert.doesNotMatch(output(true), /WARNING/);
+
+  fake("node", "v20.0.0", "undefined");
+  assert.match(output(), /WARNING: Node\.js v20\.0\.0 is too old/);
+  fake("node", "v22.18.0", "strip");
+  assert.doesNotMatch(output(), /WARNING/);
+  fake("node");
+  fake("bun", "1.5.0");
+  assert.doesNotMatch(output(), /WARNING/);
+});
+
+copyTest("agent folder", (copy, temp) => {
+  install(copy, temp, "agent", "codex");
+  assert.ok(existsSync(join(temp, ".agents", "skills", "auth-policy", "SKILL.md")));
+}, { skip: WINDOWS && "PowerShell takes $HOME from the user profile, which a test must not touch" });

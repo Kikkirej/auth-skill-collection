@@ -1,0 +1,16 @@
+{
+  "name": "auth-skill-collection",
+  "private": true,
+  "description": "Contributor scripts for the Auth Skill Collection. No packages to install.",
+  "license": "EUPL-1.2",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18",
+    "bun": ">=1.5"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mts",
+    "test": "node --test \"tests/*.test.mts\"",
+    "build": "node scripts/build-docs.mts"
+  }
+}

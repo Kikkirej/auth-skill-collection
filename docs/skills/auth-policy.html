@@ -53,8 +53,9 @@
 <p>Some rules cannot be turned off: token validation, no unsigned tokens, PKCE, no implicit flow, exact redirect URIs, slow password hashes, no secrets in logs, and at least 8 characters per password.</p>
 
 <h2>Checking a policy</h2>
-<p>Your agent can do this for you. To run the check yourself, for example in CI, use Python 3.8 or newer from your project folder (on Windows, <code>py -3</code> instead of <code>python3</code>):</p>
-<pre><code>python3 path/to/auth-policy/scripts/policy.py check --strict</code></pre>
+<p>Your agent can do this for you. To run the check yourself, for example in CI, use Node.js 22.18 or newer, or Bun, from your project folder (with Bun, <code>bun</code> instead of <code>node</code>):</p>
+<pre><code>node path/to/auth-policy/scripts/policy.mts check --strict</code></pre>
+<p>If you see "command not found", "not recognized" or <code>Unknown file extension ".mts"</code>, Node.js is missing or too old. Install a current version from <a href="https://nodejs.org">nodejs.org</a>, or <a href="https://bun.sh">Bun</a>.</p>
 <p><code>--strict</code> also fails on weaker values without a valid exception.</p>
 
 <h2 id="parameters">Parameters</h2>

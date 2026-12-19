@@ -18,7 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: python3 scripts/build-docs.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: latest
+      - run: node scripts/build-docs.mts
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

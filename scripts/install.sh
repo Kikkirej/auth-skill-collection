@@ -67,3 +67,25 @@ for target in "${targets[@]}"; do
     fi
   done
 done
+
+# The skills work without a runtime, but their helper scripts are TypeScript.
+check_runtime() {
+  if bun --version >/dev/null 2>&1; then return; fi
+  # Prints "strip" or "transform" if this Node.js runs TypeScript directly.
+  case "$(node -p process.features.typescript 2>/dev/null || true)" in strip|transform) return ;; esac
+  local found
+  if found="$(node --version 2>/dev/null)"; then
+    found="Node.js $found is too old"
+  else
+    found="Node.js or Bun is not installed, or not on the PATH"
+  fi
+  cat >&2 <<WARNING
+
+WARNING: $found.
+  The skills are installed and usable, but helper scripts such as the auth policy check will not run.
+  Install one of these, then open a new terminal:
+    Node.js 22.18 or newer   https://nodejs.org
+    Bun                      https://bun.sh
+WARNING
+}
+[ "$uninstall" = 1 ] || check_runtime

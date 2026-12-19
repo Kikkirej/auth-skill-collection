@@ -2,7 +2,7 @@
 name: auth-policy
 description: Create, change, check or explain the auth policy (auth-policy.json) that sets security requirements for all skills in this collection, such as password rules, token and session lifetimes, allowed grants and algorithms, MFA, lockout, authorization and audit. Use when a team wants to define or review such requirements, share them between projects, record an exception, or when another auth skill needs to resolve the policy.
 metadata:
-  version: 1.0.0
+  version: 2.0.0
 ---
 
 # Auth policy
@@ -11,7 +11,7 @@ One JSON policy states the security requirements; every skill in this collection
 
 - [references/default-policy.json](references/default-policy.json): the complete default
 - [references/policy.schema.json](references/policy.schema.json): every parameter with description, allowed values, scopes (`x-scope`) and which direction is stricter (`x-stricter`)
-- [scripts/policy.py](scripts/policy.py): optional helper (Python 3.8+, no packages)
+- [scripts/policy.mts](scripts/policy.mts): optional helper (Node.js 22.18+ or Bun, no packages)
 
 ## Resolving the policy
 
@@ -35,11 +35,16 @@ Rules:
 The helper does all of this. Run it from the project folder with the path to this skill:
 
 ```text
-python3 <skill>/scripts/policy.py show  --scope client
-python3 <skill>/scripts/policy.py check [--scope client] [--key tokens] [--project FILE] [--strict]
+node <skill>/scripts/policy.mts show  --scope client
+node <skill>/scripts/policy.mts check [--scope client] [--key tokens] [--project FILE] [--strict]
 ```
 
-On Windows use `py -3` if `python3` is missing. `show` prints each value with the layer it comes from. `check` exits with 1 on errors; `--strict` also fails on weaker values without a valid exception, which suits CI. Without Python, read and merge the files yourself.
+With Bun, use `bun` instead of `node`. `show` prints each value with the layer it comes from. `check` exits with 1 on errors; `--strict` also fails on weaker values without a valid exception, which suits CI.
+
+If neither `bun --version` works nor `node --version` reports 22.18 or newer (older versions fail with errors such as `Unknown file extension ".mts"`):
+
+1. Warn the user clearly: name what is missing or too old, say that the policy helper cannot run, and link to https://nodejs.org and https://bun.sh. Do not install a runtime without asking.
+2. Read and merge the files yourself, and say in the result that the policy was not checked by the helper.
 
 ## Using the policy from another skill
 

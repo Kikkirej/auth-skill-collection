@@ -18,9 +18,15 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-node@v7
         with:
-          python-version: "3.x" # newest release; 3.12+ fails when no tests are found
-      - run: scripts/validate.sh
-      - run: python -m unittest discover -s tests -v
-      - run: python scripts/build-docs.py
+          node-version: latest
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: node scripts/validate.mts
+      - run: node --test "tests/*.test.mts"
+      - run: node scripts/build-docs.mts
+      - run: bun scripts/validate.mts
+      - run: bun test # unlike node --test, also fails when no tests are found
+      - run: bun scripts/build-docs.mts

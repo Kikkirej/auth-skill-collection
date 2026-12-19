@@ -95,7 +95,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Target C:\path\to\
 <li>Keep the body short; put long material in <code>references/</code> next to it.</li>
 <li>Add a <code>## Policy</code> section with the skill's policy scope.</li>
 <li>Describe the skill for people in <code>docs/skills/&lt;name&gt;.html</code>.</li>
-<li>Run <code>scripts/validate.sh</code> and the tests.</li>
+<li>Run <code>node scripts/validate.mts</code> and the tests.</li>
 <li>Set <code>metadata.version</code> in the skill (<a href="https://semver.org">semver</a>, new skills start at <code>1.0.0</code>), then bump the collection version in <code>.claude-plugin/plugin.json</code> and <code>marketplace.json</code>.</li>
 <li>Open a pull request. The skill table on this page is generated from the <code>SKILL.md</code> files.</li>
 </ol>

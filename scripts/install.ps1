@@ -43,3 +43,27 @@ foreach ($t in $targets) {
     }
   }
 }
+
+# The skills work without a runtime, but their helper scripts are TypeScript.
+function Get-Output([string]$Command, [string[]]$Arguments) {
+  if (-not (Get-Command $Command -CommandType Application -ErrorAction SilentlyContinue)) { return '' }
+  try { $text = "$(& $Command @Arguments)".Trim() } catch { return '' }
+  if ($LASTEXITCODE -eq 0) { return $text }
+  return ''
+}
+if (-not $Uninstall) {
+  # Node.js prints "strip" or "transform" if it runs TypeScript directly.
+  $canRun = (Get-Output 'bun' '--version') -or
+    ((Get-Output 'node' @('-p', 'process.features.typescript')) -in 'strip', 'transform')
+  if (-not $canRun) {
+    $version = Get-Output 'node' '--version'
+    $found = if ($version) { "Node.js $version is too old" }
+      else { 'Node.js or Bun is not installed, or not on the PATH' }
+    Write-Warning "$found."
+    Write-Host '  The skills are installed and usable, but helper scripts such as the auth policy check will not run.'
+    Write-Host '  Install one of these, then open a new terminal:'
+    Write-Host '    Node.js 22.18 or newer   https://nodejs.org'
+    Write-Host '    Bun                      https://bun.sh'
+  }
+}
+exit 0

@@ -18,6 +18,8 @@ Paste this into Claude Code, Codex, Cursor, GitHub Copilot or any other coding a
 Install the Auth Skill Collection for me by reading https://raw.githubusercontent.com/Kikkirej/auth-skill-collection/main/llms.txt
 ----
 
+NOTE: The skills work without extra software. Their helper scripts, such as the auth policy check, need https://nodejs.org[Node.js] 22.18 or newer, or https://bun.sh[Bun]. The manual install scripts warn you if neither is found.
+
 === Manual methods
 
 Every method below installs *all* skills of the collection. Pick the one that fits your agent; the agents are listed alphabetically and are supported equally.
@@ -109,7 +111,7 @@ Uninstall: add `-Uninstall`. `npx skills` and the Claude Code plugin work the sa
 
 === Verify
 
-Start your agent and ask it to list available skills; `oidc-basics` should appear. You can also run `scripts/validate.sh` in the clone.
+Start your agent and ask it to list available skills; `oidc-basics` should appear. You can also run `node scripts/validate.mts` in the clone (Node.js 22.18+ or Bun).
 
 == Skills
 
@@ -117,7 +119,7 @@ Start your agent and ask it to list available skills; `oidc-basics` should appea
 |===
 | Skill | Version | Description
 
-| `auth-policy` | 1.0.0 | Create, change and check the policy that sets security requirements for all skills.
+| `auth-policy` | 2.0.0 | Create, change and check the policy that sets security requirements for all skills.
 | `oidc-basics` | 1.1.0 | Core OpenID Connect concepts and safe defaults for login flows. Example skill.
 |===
 
@@ -151,8 +153,9 @@ Details and all parameters: https://kikkirej.github.io/auth-skill-collection/ski
 skills/<name>/SKILL.md one directory per skill, the single source of truth for all agents
 scripts/install.sh     symlink skills into an agent's skills directory (Linux, macOS)
 scripts/install.ps1    same for Windows PowerShell (directory junctions)
-scripts/validate.sh    validate skills, policy, docs pages and manifests (bash; Git Bash on Windows)
-scripts/build-docs.py  build the GitHub Pages site
+scripts/validate.mts   validate skills, policy, docs pages and manifests
+scripts/build-docs.mts build the GitHub Pages site
+package.json           required Node.js/Bun versions and script shortcuts; no packages
 docs/                  site templates and styles; docs/skills/ has one page per skill
 tests/                 unit tests, also run by .github/workflows/test.yml
 llms.txt               install instructions read by agents ("paste into your agent" prompt)
@@ -185,14 +188,14 @@ Before giving advice or changing code, resolve the policy as described in [auth-
 . Keep `SKILL.md` short. Put long material in `references/` and scripts in `scripts/` inside the skill folder and link to them.
 . Set `Policy scope:` to one or more of `client`, `provider`, `api`, `account` (comma-separated). To narrow it, add a line such as `Policy keys: tokens, session.idleTimeout`.
 . Describe the skill for people in `docs/skills/<name>.html`: purpose, when to use it, example prompts and policy scope. This is an HTML fragment; do not copy the skill's instructions.
-. Run `scripts/validate.sh` and `python3 -m unittest discover -s tests -v` (on Windows, `py -3` instead of `python3`). GitHub Actions runs both on Linux, macOS and Windows.
+. Run `node scripts/validate.mts` and `node --test "tests/*.test.mts"` (Node.js 22.18+), or `bun scripts/validate.mts` and `bun test` (Bun 1.5+). There is nothing to install first. GitHub Actions runs both variants on Linux, macOS and Windows.
 . Add a row to the skill table above.
 . Version following https://semver.org[Semantic Versioning]: set `metadata.version` in the skill (new skills start at `1.0.0`; patch = wording fixes, minor = compatible additions, major = changed or removed guidance). Then bump `version` in `.claude-plugin/plugin.json` *and* `.claude-plugin/marketplace.json` (keep them equal) by the highest change in the release (a new skill is at least minor). Plugin users only see updates when the collection version changes.
 . Commit using conventional commits with a gitmoji prefix (`✨ feat(skills): add oauth2-pkce`) and open a pull request.
 
 No registration is needed anywhere else: the plugin, `npx skills`, `install.sh` and the docs site all discover `skills/*/SKILL.md` automatically.
 
-Guidelines: keep dependencies minimal and the repository self-contained (bash and the Python standard library only, PowerShell for `install.ps1`, no external assets), one topic per skill, scope is authentication and authorization, no secrets or real tenant data, stay agent-neutral (no instructions specific to a single agent unless the skill is about it).
+Guidelines: keep dependencies on the user's computer minimal (TypeScript on Node.js or Bun without packages, bash and PowerShell only for the install scripts; the docs site may use other tools), one topic per skill, scope is authentication and authorization, no secrets or real tenant data, stay agent-neutral (no instructions specific to a single agent unless the skill is about it).
 
 == Publishing
 
