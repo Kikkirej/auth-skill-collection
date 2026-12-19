@@ -52,7 +52,11 @@ Read the first four before reviewing, and the standards when you write the repor
 ### 1. Take stock
 
 - Modules, and servlet or WebFlux for each one. Review each deployable application on its own.
-- Spring Boot and Spring Security versions, resolved from the build (parent, BOM, version catalog, lock file). Check whether the version still gets security fixes at https://spring.io/projects/spring-security#support and look for advisories at https://spring.io/security. Without network access, list this as not checked. Do not quote support dates or CVEs from memory.
+- Spring Boot and Spring Security versions, resolved from the build (parent, BOM, version catalog, lock file). For both, look up:
+  - the newest stable release and whether the version in use still gets security fixes: https://spring.io/projects/spring-boot#support and https://spring.io/projects/spring-security#support
+  - known CVEs for exactly the version in use: https://spring.io/security, including older pages, and https://github.com/advisories. Compare the affected ranges; do not go by the title.
+
+  Always propose the newest version. A known CVE is an error. Never quote versions, support dates or CVEs from memory. Without network access, report the version check as not done, in the summary too, and never as passed.
 - Security dependencies: `oauth2-client`, `oauth2-resource-server`, authorization server, SAML, LDAP, Spring Session, other JWT libraries.
 - Configuration of every profile, plus Dockerfiles, Compose files, Kubernetes manifests, Helm charts and CI. Work out which profile runs in production. If that stays unclear, say so.
 - Identity provider configuration in the repository, such as a realm export. Note whether it is for development only.

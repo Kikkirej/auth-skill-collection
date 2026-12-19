@@ -26,7 +26,8 @@ IDs: `P1`, `P2`... for policy deviations, `F1`, `F2`... for other findings. Keys
 | Date | <YYYY-MM-DD> |
 | Reviewed state | <branch and commit; uncommitted changes yes or no> |
 | Application | <module, servlet or WebFlux> |
-| Versions | Spring Boot <x>, Spring Security <x>; security fixes: <supported until, or not checked> |
+| Spring Boot | <x> in use, <x> is the newest; security fixes until <date>; known CVEs: <number, finding ID, none, or not checked> |
+| Spring Security | <x> in use, <x> is the newest; security fixes until <date>; known CVEs: <as above> |
 | Configuration assumed for production | <profile and source> |
 
 ## 1. Summary
