@@ -101,7 +101,7 @@ copyTest("docs build", (copy) => {
   const group = (id: string) => read("index.html").match(new RegExp(`<section class="group" id="${id}">.*?</section>`, "s"))![0];
   assert.equal(read("index.html").match(/class="example"/g)!.length, SKILLS.length);
   for (const [id, name] of [
-    ["review", "auth-keycloak-external-check"], ["review", "auth-spring-security-review"],
+    ["review", "auth-keycloak-external-check"], ["review", "auth-oidc-external-check"], ["review", "auth-spring-security-review"],
     ["setup", "auth-spring-security-setup"], ["basics", "auth-policy"],
   ]) assert.ok(group(id).includes(`href="skills/${name}.html"`), name);
   assert.ok(read("skills", "auth-policy.html")

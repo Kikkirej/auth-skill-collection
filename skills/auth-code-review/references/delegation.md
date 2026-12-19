@@ -15,6 +15,7 @@ Known specialised skills of this collection:
 | Spring or Spring Boot with Spring Security | `auth-spring-security-review` | the Spring part of the application |
 | Keycloak realm exports in the repository or from the user | `auth-keycloak-config-review` | the realm configuration |
 | A running Keycloak server, if the user gives a URL and agrees to requests | `auth-keycloak-external-check` | what is visible from outside |
+| Any other running OIDC provider, if the user gives its issuer URL and agrees to requests | `auth-oidc-external-check` | discovery document, keys, TLS and a client, as seen from outside |
 
 Other skills, from this or another collection, may exist. Use the rule above, not this table alone.
 
