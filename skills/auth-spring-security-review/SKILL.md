@@ -2,7 +2,7 @@
 name: auth-spring-security-review
 description: Review the Spring Security setup of a Spring or Spring Boot project (servlet or WebFlux, Java, Kotlin or XML) and write a Markdown report with a summary, policy compliance, other findings and an overview of what is secured how. Compares with an earlier report and respects accepted risks in .auth-exceptions. Checks the auth policy, antipatterns and the effective security configuration, including filter chains, OAuth2/OIDC login, resource servers, method security, sessions, CSRF, CORS, password and client secret storage, custom API keys and actuator. Use when asked to audit, verify, review or document Spring Security, to check a Spring app against the auth policy, or to find out which endpoints are protected. Not for writing a new security configuration.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Spring Security review
