@@ -1,0 +1,40 @@
+<p>Sets up or fixes Spring Security in your project so that it follows your auth policy, and adds tests that prove it.</p>
+
+<h2>What you can ask</h2>
+<ul class="prompts">
+<li>Add login with our OpenID Connect provider to this Spring Boot app.</li>
+<li>Fix P1 and P2 from the Spring Security report.</li>
+<li>Protect the REST API with access tokens and check the audience.</li>
+<li>Switch CSRF protection back on without breaking our forms.</li>
+<li>Make sure that a withdrawn admin role stops working right away.</li>
+</ul>
+
+<h2>When it helps</h2>
+<ul>
+<li>You are adding login or API protection to a Spring Boot application.</li>
+<li>You have a report from <a href="auth-spring-security-review.html">auth-spring-security-review</a> and want to work through it.</li>
+<li>Your policy has changed and the application has to follow.</li>
+</ul>
+<p>It covers servlet and WebFlux applications. The examples it works from were tested with real logins on Spring Boot 4.2, 4.1 and 3.5.</p>
+
+<h2>What to expect</h2>
+<ol>
+<li>The agent looks at your application and its tests. It asks about things it cannot find, such as who may use an endpoint.</li>
+<li>It tells you what will change before it edits anything, for example that users have to sign in again.</li>
+<li>It changes one topic at a time and writes tests for each, including tests for access that must be refused.</li>
+<li>It lists what is left for others to do, such as registering a logout address at the identity provider.</li>
+</ol>
+
+<h2>Review, fix, review again</h2>
+<p>The two Spring Security skills are made to work together. Review the project, choose the findings you want to fix, then review again: the new report shows which findings are fixed and which are still open. Findings that your team <a href="auth-spring-security-review.html#accept">has accepted</a> are left alone unless you name them.</p>
+
+<h2>What it does not do</h2>
+<ul>
+<li>It does not change settings at your identity provider or in production.</li>
+<li>It does not accept risks for you, and it does not switch off a protection to get something working.</li>
+<li>It does not set up an authorization server.</li>
+</ul>
+<p>Read the changes before you merge them, as with any change to security code.</p>
+
+<h2>Which policy rules it follows</h2>
+<p>The skill reads the parts of your <a href="auth-policy.html">auth policy</a> that match your application: <a href="auth-policy.html?scope=client#parameters">client rules</a> for login and sessions, <a href="auth-policy.html?scope=api#parameters">API rules</a> for tokens and access control, and <a href="auth-policy.html?scope=account#parameters">account rules</a> if it stores passwords.</p>

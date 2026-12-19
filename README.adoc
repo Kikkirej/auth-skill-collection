@@ -122,6 +122,7 @@ Start your agent and ask it to list available skills; `auth-oidc-basics` should 
 | `auth-policy` | 2.0.0 | Create, change and check the policy that sets security requirements for all skills.
 | `auth-oidc-basics` | 2.0.0 | Core OpenID Connect concepts and safe defaults for login flows. Example skill.
 | `auth-spring-security-review` | 1.1.0 | Review a Spring Security setup against the policy and for antipatterns, and write a Markdown report.
+| `auth-spring-security-setup` | 1.0.0 | Set up or fix Spring Security according to the policy, with tests for every change.
 |===
 
 == Policy
