@@ -1,0 +1,31 @@
+<p>Helps you decide who may do what in your system, and writes the decision down as a design document that developers and rule owners can both read.</p>
+
+<h2>What you can ask</h2>
+<ul class="prompts">
+<li>Design the authorization for this project: roles, permissions and where they are checked.</li>
+<li>Should we use RBAC, ABAC or relationship-based access for sharing documents between teams?</li>
+<li>We are adding multi-tenancy. How do we keep tenants apart?</li>
+<li>Replace the hard-coded role checks in this app with a clean permission model.</li>
+<li>Do we need OpenFGA, Cedar or OPA, or is plain code enough?</li>
+</ul>
+
+<h2>When it helps</h2>
+<ul>
+<li>You are starting a new application or API and have not decided how access works.</li>
+<li>Roles are multiplying, or role names are checked all over the code.</li>
+<li>You are adding tenants, sharing, or temporary admin access.</li>
+<li>You need a document for a design review or an audit that shows who may do what.</li>
+</ul>
+
+<h2>What you get</h2>
+<p>A Markdown document with a recommended model and the reasons, a table of permissions and roles with conditions, the tenant rules, where each decision is enforced, how revoked access takes effect, who may grant and review access, what is logged, and the open questions. It also shows how the design meets your policy.</p>
+
+<h2>What it does not do</h2>
+<ul>
+<li>It does not review existing code. Use <a href="auth-code-review.html">auth-code-review</a> for that.</li>
+<li>It does not decide your business rules. Where you do not know who may do what, it lists an open question.</li>
+<li>It does not change code. Implement the design with the setup skill for your framework, then review the result.</li>
+</ul>
+
+<h2>Which policy rules it follows</h2>
+<p>The skill reads the access control entries of the <a href="auth-policy.html?scope=api#parameters">API rules</a> in your <a href="auth-policy.html">auth policy</a>, such as deny by default, object-level checks, tenant isolation and how fast a revoked permission must stop working. It also checks the audit events. A design that is weaker than the policy is shown as a deviation, not hidden.</p>
