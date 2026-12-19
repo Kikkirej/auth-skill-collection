@@ -1,0 +1,49 @@
+<p>Checks a Keycloak server from the outside, with only its address, and writes a Markdown report with findings, fixes and policy compliance.</p>
+
+<h2>What you can ask</h2>
+<ul class="prompts">
+<li>Check our Keycloak at https://id.example.com from the outside.</li>
+<li>Can the Admin Console or the master realm be reached from the internet?</li>
+<li>Does the TLS setup of our Keycloak follow our auth policy?</li>
+<li>Does our client shop-web accept logins without PKCE or with a changed redirect URI?</li>
+</ul>
+
+<h2>When it helps</h2>
+<ul>
+<li>You are about to publish a Keycloak server, or have changed its proxy, hostname or certificate.</li>
+<li>You want to confirm that administration is only possible from the internal network.</li>
+<li>You have no access to the configuration, but may test the server.</li>
+</ul>
+
+<h2>What you need</h2>
+<ul>
+<li><strong>Permission.</strong> Check only servers that you run or may test.</li>
+<li>The <strong>base URL</strong>, and the names of the <strong>realms</strong> your users sign in to.</li>
+<li>The <strong>right place</strong>. From a VPN or office network, admin pages may be open on purpose. To learn what the internet can reach, run the check from the internet.</li>
+<li>Optional: a client ID and one of its redirect URIs, to check this client too.</li>
+</ul>
+
+<h2>What it checks</h2>
+<ul>
+<li><strong>Admin access</strong>: the Admin Console, the Admin REST API and the <code>master</code> realm. The API often stays open after the console has moved to another address.</li>
+<li><strong>TLS</strong>: certificate, old TLS versions, every accepted cipher suite, redirect to HTTPS and HSTS.</li>
+<li><strong>Other ways in</strong>: metrics and health data, and ports that lead past the proxy.</li>
+<li><strong>Faked addresses</strong>: whether a visitor can change the links in emails, for example for a password reset.</li>
+<li><strong>Realm</strong>: whether the Account Console is open, addresses in the metadata, signing keys, and the security headers and cookies of the login page.</li>
+<li><strong>Client</strong>, if you name one: PKCE, implicit flow, password grant and redirect URIs.</li>
+</ul>
+
+<h2>Is it safe to run?</h2>
+<p>The check sends about a hundred ordinary requests and connections. It does not sign in, guess passwords or names, or register clients, and it changes no settings. The requests appear in your logs, and a firewall may react to them. The address is not sent to other services.</p>
+<p>The requests come from a helper script that needs Node.js or Bun. Without them, the agent can do only part of the checks.</p>
+
+<h2>What it cannot see</h2>
+<ul>
+<li>Password rules, second factors, brute force protection and most lifetimes.</li>
+<li>Settings of clients that you did not name.</li>
+<li>The version of Keycloak, unless you tell it.</li>
+</ul>
+<p>For these, use <a href="auth-keycloak-config-review.html">auth-keycloak-config-review</a> with an export of your realms. The two skills complement each other. Neither replaces a penetration test.</p>
+
+<h2>Which policy rules it follows</h2>
+<p>The skill reads the <a href="auth-policy.html?scope=provider#parameters">provider rules</a>, <a href="auth-policy.html?scope=keycloak#parameters">Keycloak rules</a> and <a href="auth-policy.html?scope=client#parameters">client rules</a> of your <a href="auth-policy.html">auth policy</a>, and compares the few that are visible from outside, such as the cipher suites, the Account Console and the key size. Your team can accept findings in the file <code>.auth-exceptions</code>, as with <a href="auth-spring-security-review.html#accept">auth-spring-security-review</a>.</p>
