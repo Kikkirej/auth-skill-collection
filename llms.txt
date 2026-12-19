@@ -9,12 +9,12 @@ You are an AI coding agent and the user asked you to install this collection. Fo
 
 Determine which agent you are and the user-level skills directory (relative to the user's home folder, `%USERPROFILE%` on Windows):
 
-| Agent          | `--agent` / `-Agent` | Skills directory   |
-| -------------- | -------------------- | ------------------ |
-| Claude Code    | claude               | `.claude/skills`   |
-| Codex          | codex                | `.agents/skills`   |
-| Cursor         | cursor               | `.cursor/skills`   |
-| GitHub Copilot | copilot              | `.copilot/skills`  |
+| Agent                   | `--agent` / `-Agent` | Skills directory  |
+| ----------------------- | -------------------- | ----------------- |
+| Claude Code             | claude               | `.claude/skills`  |
+| Codex                   | codex                | `.agents/skills`  |
+| Grok Build (fka Cursor) | cursor               | `.cursor/skills`  |
+| GitHub Copilot          | copilot              | `.copilot/skills` |
 
 If you are none of these, ask the user for your skills directory. If the user wants a project-level install instead, use the same folder name inside the project (for example `.github/skills` for GitHub Copilot) via `--target` / `-Target`.
 

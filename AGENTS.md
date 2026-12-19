@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Collection of authentication/authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC) for AI coding agents, distributed as one package: Claude Code plugin + marketplace, `npx skills`, or `scripts/install.sh`. Agent-neutral: Claude Code, Codex, Cursor and GitHub Copilot are supported equally; do not favour one in docs.
+Collection of authentication/authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC) for AI coding agents, distributed as one package: Claude Code plugin + marketplace, `npx skills`, or `scripts/install.sh`. Agent-neutral: Claude Code, Codex, Grok Build (fka Cursor) and GitHub Copilot are supported equally; do not favour one in docs.
 
 ## Layout
 

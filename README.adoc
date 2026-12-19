@@ -11,7 +11,7 @@ Docs site: https://kikkirej.github.io/auth-skill-collection/
 
 === Let your agent do it
 
-Paste this into Claude Code, Codex, Cursor, GitHub Copilot or any other coding agent. It reads link:llms.txt[llms.txt] and installs the skills for you:
+Paste this into Claude Code, Codex, Grok Build (fka Cursor), GitHub Copilot or any other coding agent. It reads link:llms.txt[llms.txt] and installs the skills for you:
 
 [source,text]
 ----
@@ -55,7 +55,7 @@ or `npx skills add Kikkirej/auth-skill-collection -g -a claude-code`
 | `npx skills add Kikkirej/auth-skill-collection -g -a codex`
 | `~/.agents/skills`
 
-| Cursor
+| Grok Build (fka Cursor)
 | `npx skills add Kikkirej/auth-skill-collection -g -a cursor`
 | `~/.cursor/skills`
 
