@@ -1,0 +1,45 @@
+<p>Finds out why a login or token does not work, fixes the cause and proves the fix. It starts with your configuration and logs, then watches the login in the browser. Only if that is not enough, it helps you set up mitmproxy to see the calls between servers.</p>
+
+<h2>What you can ask</h2>
+<ul class="prompts">
+<li>Our login ends with invalid_grant since yesterday's deployment. Find out why and fix it.</li>
+<li>After signing in, the browser jumps back to the login page again and again.</li>
+<li>Here is a HAR file of a failed login. What went wrong?</li>
+<li>The API answers 401, although the user is signed in.</li>
+<li>The login works on my computer, but behind the proxy we get a redirect URI error.</li>
+<li>I need to see the token request that our server sends. Help me set up mitmproxy.</li>
+</ul>
+
+<h2>When it helps</h2>
+<ul>
+<li>You see an error such as a redirect URI mismatch, an invalid state or a wrong issuer, and do not know which side is to blame.</li>
+<li>A login fails only sometimes, or only in one environment or browser.</li>
+<li>An API refuses a token that looks fine.</li>
+</ul>
+
+<h2>How it finds the cause</h2>
+<ol>
+<li><strong>Configuration, logs and the provider's public documents.</strong> This is often enough.</li>
+<li><strong>The browser.</strong> If your agent has browser tools, it opens the login and you sign in yourself. Otherwise you save a HAR file from the developer tools.</li>
+<li><strong>mitmproxy, as a backup.</strong> It shows what your server sends to the provider, for example the token request. The skill limits it to the hosts of your login and uses a temporary browser profile and certificate, so your system settings stay as they are.</li>
+</ol>
+<p>A helper script compares the values in a capture that have to match: state, PKCE, redirect URI, nonce, issuer, audience, times and cookies. It needs Node.js 22.18 or newer, or Bun. Without them, the agent compares the values by hand.</p>
+
+<h2>What you get</h2>
+<ul>
+<li>The <strong>cause</strong> in plain words, with the evidence.</li>
+<li>The <strong>smallest fix</strong> that keeps the login secure. The skill never solves a problem by turning off a check.</li>
+<li>A <strong>second try</strong> that shows whether the fix works, and a test if your project has tests.</li>
+<li>A short <strong>report</strong> in Markdown.</li>
+</ul>
+
+<h2>Keep in mind</h2>
+<ul>
+<li>A capture contains valid tokens and cookies. Use a test account if you can, do not send the file to anyone, and delete it afterwards. The helper script works on your computer and never prints secrets.</li>
+<li>The agent never asks for your password. You sign in yourself.</li>
+<li>Capture only your own traffic, on systems you may test.</li>
+</ul>
+<p>To understand a login that works, use <a href="auth-flow-explain.html">auth-flow-explain</a>. For a security review, use <a href="auth-code-review.html">auth-code-review</a>.</p>
+
+<h2>Which policy rules it follows</h2>
+<p>Every fix is checked against the rules of your <a href="auth-policy.html">auth policy</a> that it touches, for example the <a href="auth-policy.html?scope=client#parameters">allowed clock difference</a>, cookie settings, grants and signing algorithms.</p>

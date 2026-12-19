@@ -2,7 +2,7 @@
 name: auth-flow-explain
 description: Explain how login and token flows really work in a system, by rebuilding them from access logs (nginx, Apache, Traefik, Caddy and other JSON logs, HAR files from a browser) or, without logs, from configuration and code, and draw them as sequence diagrams (Mermaid) in a Markdown report. Shows who talks to whom, which endpoints and parameters are used, where flows end in errors, and which steps look unsafe, such as the implicit flow, a missing PKCE, tokens in URLs or a reused code. Use when asked to explain, document, trace or visualise a login, SSO or token flow, to understand an unfamiliar OIDC or OAuth 2.0 setup, or to find out from logs what clients really do. Not for a security review of code (use auth-code-review) or of a provider (use auth-oidc-external-check).
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Explain authentication flows
@@ -35,7 +35,7 @@ Before giving advice, resolve the policy as described in [auth-policy](../auth-p
 
 Ask for what is missing, in one message:
 
-- the **question**: one flow ("how does a user get into the shop app?"), the whole landscape, or "why does this fail?"
+- the **question**: one flow ("how does a user get into the shop app?"), the whole landscape, or the steps before an error. To find and fix the cause of a failing login, use `auth-login-debug` if it is installed
 - the **logs**: files from the identity provider, the proxy in front of it, and the applications, for the same period. A HAR file from the browser's network tab shows the request bodies as well and is the best source for one flow (see [the log guide](references/logs.md#har)). Name each file after its server, for example `idp.log`, `shop-app.log`, because the helper uses the file name for lines without a host.
 - the **period** and the user or client in question, so that a short slice is enough.
 

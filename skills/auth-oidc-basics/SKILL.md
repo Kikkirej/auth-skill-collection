@@ -2,7 +2,7 @@
 name: auth-oidc-basics
 description: Core OpenID Connect concepts and safe defaults for implementing or reviewing login flows. Use when adding OIDC login, choosing between authorization code and other flows, validating ID tokens, or debugging redirect, nonce, state or issuer errors.
 metadata:
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # OIDC basics
@@ -30,6 +30,8 @@ Before giving advice or changing code, resolve the policy as described in [auth-
 5. `nonce` equals the value sent in the authorization request.
 
 ## Common failures
+
+For anything beyond this table, use [auth-login-debug](../auth-login-debug/SKILL.md) if it is installed.
 
 | Symptom | Likely cause |
 | --- | --- |
