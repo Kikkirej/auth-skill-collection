@@ -36,7 +36,7 @@ Entries that are not listed have no Spring setting: look for application code, o
 | `tokens.requireRevocationOnLogout` | Custom logout handler, or the provider when its session ends | No revocation |
 | `tokens.allowTokenInUrl` | `DefaultBearerTokenResolver.setAllowUriQueryParameter` | Off |
 | `keys.allowedSigningAlgorithms` | `resourceserver.jwt.jws-algorithms`, `OidcIdTokenDecoderFactory.setJwsAlgorithmResolver` | `RS256` only |
-| `keys.jwksCacheMaxAge` | Cache or JWK source of the decoder | Check the version in use |
+| `keys.jwksCacheMaxAge` | Cache or JWK source of the decoder | WebFlux (checked in 7.1): **no time limit**. Keys are kept until a token has an unknown key ID, so a withdrawn key stays valid until then or until a restart. Servlet: look it up for the version in use. |
 | `session.idleTimeout` | `spring.session.timeout`, `server.servlet.session.timeout`, `server.reactive.session.timeout` | 30 minutes |
 | `session.absoluteTimeout` | Application code only | **None.** An active session does not end. |
 | `session.regenerateIdOnLogin` | `sessionManagement().sessionFixation()` | On (`changeSessionId`); also in WebFlux |

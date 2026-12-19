@@ -60,7 +60,7 @@ Antipatterns and configuration checks. E = error, W = warning, N = note: startin
 
 ## Sessions, CSRF and cookies
 
-- E: CSRF protection disabled while the browser authenticates with a cookie, HTTP Basic or a client certificate. `SameSite=Lax` reduces the risk but does not replace the token: same-site subdomains and state-changing GET requests remain.
+- E: CSRF protection disabled while the browser authenticates with a cookie, HTTP Basic or a client certificate. This stays an error with `SameSite=Lax` or `Strict`: the attribute does not stop requests from other subdomains of the same site, and `Lax` allows GET requests. Mention the attribute under "Effect". W only if no endpoint changes state.
 - N: CSRF protection disabled in an API that accepts only bearer tokens in the `Authorization` header. Confirm that no other mechanism is active in that chain.
 - E: State-changing GET endpoints. CSRF protection does not cover them.
 - W: `CookieCsrfTokenRepository.withHttpOnlyFalse()` together with an XSS risk, or without a reason such as a single-page app.
@@ -110,6 +110,17 @@ Also check:
 - W: No way to rotate the secret without a new build. The maximum age is the policy entry `oauth.clientSecretMaxAge`.
 - N: `private_key_jwt` or mTLS would avoid a shared secret, if the provider supports it. For the private key, see the policy entry `keys.privateKeyStorage`.
 - E: In an authorization server, `RegisteredClient.clientSecret` stored with `{noop}` or a fast hash for a secret that people chose. Use the `PasswordEncoder`.
+
+## Stored credentials for other systems
+
+Applications often let users or admins enter credentials for other systems: webhook tokens, broker or SMTP passwords, API keys of integrations. Search entities, tables and forms for names such as `credential`, `token`, `secret`, `password` and `apiKey`. These are not client secrets, but list them in the same table of the report.
+
+- W: Stored in plain text in the database. E if people without database access can read them, for example through an API, an export or a log.
+- W: The address can be changed while the stored credential is kept. Whoever may edit the entry can then send the credential to their own server. Require a new credential when the host, port or protocol changes. E if ordinary users may edit the entry.
+- W: Returned to the browser after saving, also if the field is masked.
+- W: Sent without encryption (`http://`, `SASL_PLAINTEXT`, SMTP without TLS), or encryption cannot be switched on.
+- W: Webhook addresses in logs or error messages. Many contain the access key.
+- N: Built into a configuration string without escaping, such as `sasl.jaas.config` or a JDBC URL. W if ordinary users can enter the value.
 
 ## Custom API keys and own authentication schemes
 

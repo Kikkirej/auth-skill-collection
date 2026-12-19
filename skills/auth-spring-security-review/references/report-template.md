@@ -2,6 +2,8 @@
 
 Keep the four numbered sections, the appendix, their order and the tables. Translate headings if the report is not in English. Text in `<...>` is for you to fill in. Write "None" in an empty section instead of removing it.
 
+**Keep it short.** Use one line per bullet where possible, and leave out table columns and subsections that would be empty for every row, except where the template asks for "None".
+
 **What is good goes into the appendix.** Sections 1 to 3 show only what needs attention: no praise, no requirements that are met, no checks that passed. The one exception is the count of met entries in section 2. Section 4 describes neutrally how things work, without judging them.
 
 The reader may not know the code. Say what can happen and what to do, in plain sentences. Show a finding once, in full, and refer to its ID elsewhere.
@@ -55,7 +57,7 @@ IDs: `P1`, `P2`... for policy deviations, `F1`, `F2`... for other findings. Keys
 | Fixed | <IDs; details in the appendix> |
 | No longer found | <ID, title> |
 
-<Without an earlier report: "No earlier report found.">
+<Without an earlier report, write "No earlier report found." instead of the table, and leave out "Status" in all findings.>
 
 **Limits of this review**: <what was not reviewed or is not verifiable, and who can check it. This was a review of code and configuration, not a penetration test.>
 
@@ -76,12 +78,14 @@ Policy checked with the helper script: <yes, with result / no, because ...>
 
 ### Result
 
-| Status | Entries |
-| --- | --- |
-| Met | <n> |
-| Not met | <n> |
-| Not verifiable | <n> |
-| Not applicable | <n> |
+| Status | Entries | Fixed rules |
+| --- | --- | --- |
+| Met | <n> | <n> |
+| Not met | <n> | <n> |
+| Not verifiable | <n> | <n> |
+| Not applicable | <n> | <n> |
+
+<Count each of the fixed rules named at the top of this template once. The two numbers for "Not met" together equal the number of P findings, or say why not.>
 
 <Met entries are listed in the appendix.>
 
@@ -242,11 +246,14 @@ sequenceDiagram
 
 ### Policy requirements that are met
 
-| Entry or fixed rule | Required | Layer | Actual | Evidence |
-| --- | --- | --- | --- | --- |
+| Entry or fixed rule | Actual | Evidence |
+| --- | --- | --- |
+
+<Only entries that the application fulfils through its own code or configuration.>
+
+Met by Spring defaults: <entries in one line, separated by commas>.
 
 ### Not applicable
 
-| Entry | Reason |
-| --- | --- |
+<One line per reason, not per entry: "No native app: `oauth.allowHttpLoopbackRedirect`".>
 ````

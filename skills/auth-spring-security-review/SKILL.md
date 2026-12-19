@@ -80,9 +80,9 @@ Follow at least every endpoint with an ID in its path, query or body down to the
 
 ### 4. Trace secrets and self-made authentication
 
-Two checks are mandatory, also if no search hit points to them. Both are described in the checks:
+These checks are mandatory, also if no search hit points to them. They are described in the checks:
 
-- For each client secret, find out where it is stored, in every environment.
+- For each client secret, find out where it is stored, in every environment. Do the same for credentials that the application stores for other systems.
 - Search the whole application, not only the security configuration, for API keys and other own authentication schemes. Each one is at least a warning.
 
 ### 5. Trace outgoing calls and audit logging
@@ -124,4 +124,4 @@ Then tell the user the result, the errors, what changed since the last report an
 | Warning | Weakens protection, needs a further condition to be exploited, or misses a policy value without direct risk |
 | Note | Hardening, maintainability, or something to confirm; no known weakness |
 
-Judge the concrete case. The levels in the checks are starting points: explain a deviation in one sentence. A finding that only affects tests or local development is at most a note, unless it can reach production.
+Judge the concrete case. If the checks name a level, it takes precedence over this table; deviate only for a reason in the code, and explain it in one sentence. A partial protection elsewhere, such as a cookie attribute or a network rule, is not enough to lower an error. A finding that only affects tests or local development is at most a note, unless it can reach production.
