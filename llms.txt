@@ -1,0 +1,53 @@
+# Auth Skill Collection: install instructions for AI agents
+
+> Authentication and authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC) in SKILL.md format.
+> Repository: https://github.com/Kikkirej/auth-skill-collection (license EUPL-1.2)
+
+You are an AI coding agent and the user asked you to install this collection. Follow these steps. Do not push, commit or change anything outside the paths named here.
+
+## 1. Find out your target
+
+Determine which agent you are and the user-level skills directory (relative to the user's home folder, `%USERPROFILE%` on Windows):
+
+| Agent          | `--agent` / `-Agent` | Skills directory   |
+| -------------- | -------------------- | ------------------ |
+| Claude Code    | claude               | `.claude/skills`   |
+| Codex          | codex                | `.agents/skills`   |
+| Cursor         | cursor               | `.cursor/skills`   |
+| GitHub Copilot | copilot              | `.copilot/skills`  |
+
+If you are none of these, ask the user for your skills directory. If the user wants a project-level install instead, use the same folder name inside the project (for example `.github/skills` for GitHub Copilot) via `--target` / `-Target`.
+
+## 2. Get the repository
+
+Clone it to a stable location so that updates are a `git pull`. Skip the clone if the folder already exists and run `git pull` there instead.
+
+    git clone https://github.com/Kikkirej/auth-skill-collection.git ~/.auth-skill-collection
+
+On Windows PowerShell use `$HOME\.auth-skill-collection` as the destination.
+
+## 3. Link the skills
+
+Linux or macOS:
+
+    cd ~/.auth-skill-collection && scripts/install.sh --agent <agent>
+
+Windows PowerShell (no admin rights needed; do not use `install.sh` in Git Bash):
+
+    cd $HOME\.auth-skill-collection; powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Agent <agent>
+
+Use the agent name from the table. Existing non-link folders are skipped with a warning; report those to the user instead of overwriting them.
+
+## 4. Verify and report
+
+Check that `<skills directory>/oidc-basics/SKILL.md` exists. Tell the user which skills were installed (every folder under `skills/`), where they were linked, and that a restart or a new session of the agent may be needed before the skills show up.
+
+## Updating and removing
+
+- Update: `git pull` in the clone, then rerun the install script to link newly added skills.
+- Remove: rerun the install script with `--uninstall` (`-Uninstall` on PowerShell).
+
+## Alternatives
+
+- Claude Code users can instead run `/plugin marketplace add Kikkirej/auth-skill-collection` and `/plugin install auth-skills@auth-skill-collection`. These are slash commands only the user can run; tell them so if they prefer that route.
+- With Node.js: `npx skills add Kikkirej/auth-skill-collection -g`.

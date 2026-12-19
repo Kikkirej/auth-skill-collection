@@ -3,6 +3,14 @@
 # `git pull` in this repo updates all installed skills at once.
 set -euo pipefail
 
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    # ln -s copies files here by default, so `git pull` would not update installed skills.
+    echo "On Windows use PowerShell instead:" >&2
+    echo "  powershell -ExecutionPolicy Bypass -File scripts\\install.ps1 -Agent claude" >&2
+    exit 1 ;;
+esac
+
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 
 usage() {
