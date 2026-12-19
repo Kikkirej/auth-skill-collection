@@ -43,7 +43,7 @@ copyTest("repository is valid", (copy) => {
 });
 
 copyTest("policy section is checked", (copy) => {
-  const skill = join(copy, "skills", "oidc-basics", "SKILL.md");
+  const skill = join(copy, "skills", "auth-oidc-basics", "SKILL.md");
   const original = readFileSync(skill, "utf8");
   const line = "Policy scope: client";
   for (const [old, replacement, message] of [
@@ -61,9 +61,20 @@ copyTest("policy section is checked", (copy) => {
   }
 });
 
+copyTest("skill name prefix is checked", (copy) => {
+  const skills = join(copy, "skills"), pages = join(copy, "docs", "skills");
+  renameSync(join(skills, "auth-oidc-basics"), join(skills, "oidc-basics"));
+  renameSync(join(pages, "auth-oidc-basics.html"), join(pages, "oidc-basics.html"));
+  const skill = join(skills, "oidc-basics", "SKILL.md");
+  writeFileSync(skill, readFileSync(skill, "utf8").replace("name: auth-oidc-basics", "name: oidc-basics"));
+  const { status, output } = validate(copy);
+  assert.equal(status, 1, output);
+  assert.match(output, /name must start with 'auth-'/);
+});
+
 copyTest("docs pages are checked", (copy) => {
   const pages = join(copy, "docs", "skills");
-  renameSync(join(pages, "oidc-basics.html"), join(pages, "unknown.html"));
+  renameSync(join(pages, "auth-oidc-basics.html"), join(pages, "unknown.html"));
   const { status, output } = validate(copy);
   assert.equal(status, 1, output);
   assert.match(output, /missing docs page/);
@@ -119,7 +130,7 @@ copyTest("install and uninstall", (copy, temp) => {
 
   install(copy, temp, "target", target, true);
   assert.deepEqual(readdirSync(target), ["own-skill"]);
-  assert.ok(existsSync(join(copy, "skills", "oidc-basics", "SKILL.md")));
+  assert.ok(existsSync(join(copy, "skills", "auth-oidc-basics", "SKILL.md")));
 });
 
 copyTest("install warns about a missing or old runtime", (copy, temp) => {

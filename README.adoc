@@ -100,7 +100,7 @@ Uninstall: add `-Uninstall`. `npx skills` and the Claude Code plugin work the sa
 
 | Claude Code plugin | `/plugin marketplace update auth-skill-collection`, then `/plugin update auth-skills@auth-skill-collection`. Third-party marketplaces do not auto-update by default; enable auto-update for the marketplace in `/plugin` if wanted.
 | `npx skills` | `npx skills update`
-| Manual | `git pull` in the clone (symlinks pick up changes; rerun `scripts/install.sh`, or `scripts\install.ps1` on Windows, to link newly added skills)
+| Manual | `git pull` in the clone (symlinks pick up changes; rerun `scripts/install.sh`, or `scripts\install.ps1` on Windows, to link newly added skills; if a skill was renamed, delete the link with its old name)
 |===
 
 === Uninstalling
@@ -111,7 +111,7 @@ Uninstall: add `-Uninstall`. `npx skills` and the Claude Code plugin work the sa
 
 === Verify
 
-Start your agent and ask it to list available skills; `oidc-basics` should appear. You can also run `node scripts/validate.mts` in the clone (Node.js 22.18+ or Bun).
+Start your agent and ask it to list available skills; `auth-oidc-basics` should appear. You can also run `node scripts/validate.mts` in the clone (Node.js 22.18+ or Bun).
 
 == Skills
 
@@ -120,7 +120,8 @@ Start your agent and ask it to list available skills; `oidc-basics` should appea
 | Skill | Version | Description
 
 | `auth-policy` | 2.0.0 | Create, change and check the policy that sets security requirements for all skills.
-| `oidc-basics` | 1.1.0 | Core OpenID Connect concepts and safe defaults for login flows. Example skill.
+| `auth-oidc-basics` | 2.0.0 | Core OpenID Connect concepts and safe defaults for login flows. Example skill.
+| `auth-spring-security-review` | 1.0.0 | Review a Spring Security setup against the policy and for antipatterns, and write a Markdown report.
 |===
 
 == Policy
@@ -165,12 +166,12 @@ AGENTS.md              instructions for coding agents working on this repo
 [#adding-a-skill]
 == Adding a skill
 
-. Create `skills/<kebab-name>/SKILL.md`. The folder name must equal the `name` in the frontmatter.
+. Create `skills/auth-<name>/SKILL.md`. Every skill name is kebab-case and starts with `auth-`, so that all skills of the collection are easy to find together. The folder name must equal the `name` in the frontmatter.
 +
 [source,markdown]
 ----
 ---
-name: my-skill
+name: auth-my-skill
 description: What it does and when to use it (this text decides when an agent loads the skill).
 metadata:
   version: 1.0.0
@@ -191,7 +192,7 @@ Before giving advice or changing code, resolve the policy as described in [auth-
 . Run `node scripts/validate.mts` and `node --test "tests/*.test.mts"` (Node.js 22.18+), or `bun scripts/validate.mts` and `bun test` (Bun 1.5+). There is nothing to install first. GitHub Actions runs both variants on Linux, macOS and Windows.
 . Add a row to the skill table above.
 . Version following https://semver.org[Semantic Versioning]: set `metadata.version` in the skill (new skills start at `1.0.0`; patch = wording fixes, minor = compatible additions, major = changed or removed guidance). Then bump `version` in `.claude-plugin/plugin.json` *and* `.claude-plugin/marketplace.json` (keep them equal) by the highest change in the release (a new skill is at least minor). Plugin users only see updates when the collection version changes.
-. Commit using conventional commits with a gitmoji prefix (`✨ feat(skills): add oauth2-pkce`) and open a pull request.
+. Commit using conventional commits with a gitmoji prefix (`✨ feat(skills): add auth-oauth2-pkce`) and open a pull request.
 
 No registration is needed anywhere else: the plugin, `npx skills`, `install.sh` and the docs site all discover `skills/*/SKILL.md` automatically.
 
