@@ -9,7 +9,18 @@ Docs site: https://kikkirej.github.io/auth-skill-collection/
 
 == Installation
 
-Every method installs *all* skills of the collection. Pick the one that fits your agent; the agents are listed alphabetically and are supported equally.
+=== Let your agent do it
+
+Paste this into Claude Code, Codex, Cursor, GitHub Copilot or any other coding agent. It reads link:llms.txt[llms.txt] and installs the skills for you:
+
+[source,text]
+----
+Install the Auth Skill Collection for me by reading https://raw.githubusercontent.com/Kikkirej/auth-skill-collection/main/llms.txt
+----
+
+=== Manual methods
+
+Every method below installs *all* skills of the collection. Pick the one that fits your agent; the agents are listed alphabetically and are supported equally.
 
 === Any agent (npx)
 
@@ -67,6 +78,18 @@ scripts/install.sh --agent claude      # or: codex, copilot, cursor (repeatable)
 scripts/install.sh --target ./.github/skills   # any other directory
 ----
 
+On Windows, use PowerShell in the clone for every manual install. It uses directory junctions and needs no admin rights. Agents: `claude`, `codex`, `copilot`, `cursor`.
+
+[source,powershell]
+----
+git clone https://github.com/Kikkirej/auth-skill-collection.git
+cd auth-skill-collection
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Agent claude
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Target C:\path\to\skills
+----
+
+Uninstall: add `-Uninstall`. `npx skills` and the Claude Code plugin work the same on every OS; user-level directories above are relative to your home folder (`%USERPROFILE%` on Windows).
+
 === Updating
 
 [cols="1,2",options="header"]
@@ -75,14 +98,14 @@ scripts/install.sh --target ./.github/skills   # any other directory
 
 | Claude Code plugin | `/plugin marketplace update auth-skill-collection`, then `/plugin update auth-skills@auth-skill-collection`. Third-party marketplaces do not auto-update by default; enable auto-update for the marketplace in `/plugin` if wanted.
 | `npx skills` | `npx skills update`
-| Manual | `git pull` in the clone (symlinks pick up changes; rerun `scripts/install.sh` to link newly added skills)
+| Manual | `git pull` in the clone (symlinks pick up changes; rerun `scripts/install.sh`, or `scripts\install.ps1` on Windows, to link newly added skills)
 |===
 
 === Uninstalling
 
 * Claude Code plugin: `/plugin uninstall auth-skills@auth-skill-collection`
 * `npx skills`: `npx skills remove -g`
-* Manual: `scripts/install.sh --agent <name> --uninstall` (same flags as for install)
+* Manual: `scripts/install.sh --agent <name> --uninstall` (same flags as for install); on Windows, `scripts\install.ps1` with `-Uninstall`
 
 === Verify
 
@@ -90,12 +113,35 @@ Start your agent and ask it to list available skills; `oidc-basics` should appea
 
 == Skills
 
-[cols="1,3",options="header"]
+[cols="2,1,6",options="header"]
 |===
-| Skill | Description
+| Skill | Version | Description
 
-| `oidc-basics` | Core OpenID Connect concepts and safe defaults for login flows. Example skill.
+| `auth-policy` | 1.0.0 | Create, change and check the policy that sets security requirements for all skills.
+| `oidc-basics` | 1.1.0 | Core OpenID Connect concepts and safe defaults for login flows. Example skill.
 |===
+
+== Policy
+
+All skills follow one auth policy: a JSON file with requirements such as password rules and token lifetimes.
+A safe default is included, so no setup is needed.
+To change it, ask your agent to "create an auth policy", or save an `auth-policy.json` with only the differences in your repository root:
+
+[source,json]
+----
+{
+  "schemaVersion": 1,
+  "extends": "../company-policies/auth-policy.json",
+  "tokens": { "accessTokenMaxLifetime": "PT5M" }
+}
+----
+
+`extends` is optional and points to a policy shared by several projects. A shared policy can also come from the `AUTH_POLICY_SHARED` environment variable or from `.auth-policy/auth-policy.json` in your home folder.
+
+Each skill checks only the entries for its own scope: `client`, `provider`, `api` or `account`.
+A few security rules are fixed, and skills warn about values weaker than the layer below.
+
+Details and all parameters: https://kikkirej.github.io/auth-skill-collection/skills/auth-policy.html
 
 == Repository layout
 
@@ -103,10 +149,13 @@ Start your agent and ask it to list available skills; `oidc-basics` should appea
 ----
 .claude-plugin/        plugin.json + marketplace.json (Claude Code plugin packaging)
 skills/<name>/SKILL.md one directory per skill, the single source of truth for all agents
-scripts/install.sh     symlink skills into an agent's skills directory
-scripts/validate.sh    validate skills and manifests
+scripts/install.sh     symlink skills into an agent's skills directory (Linux, macOS)
+scripts/install.ps1    same for Windows PowerShell (directory junctions)
+scripts/validate.sh    validate skills, policy, docs pages and manifests (bash; Git Bash on Windows)
 scripts/build-docs.py  build the GitHub Pages site
-docs/                  site template and styles
+docs/                  site templates and styles; docs/skills/ has one page per skill
+tests/                 unit tests, also run by .github/workflows/test.yml
+llms.txt               install instructions read by agents ("paste into your agent" prompt)
 AGENTS.md              instructions for coding agents working on this repo
 ----
 
@@ -120,24 +169,34 @@ AGENTS.md              instructions for coding agents working on this repo
 ---
 name: my-skill
 description: What it does and when to use it (this text decides when an agent loads the skill).
+metadata:
+  version: 1.0.0
 ---
 
 # My skill
+
+## Policy
+
+Policy scope: client
+
+Before giving advice or changing code, resolve the policy as described in [auth-policy](../auth-policy/SKILL.md#using-the-policy-from-another-skill) and read, check and report only the entries in this scope. Its values override numbers in this skill. If `auth-policy` is not installed, say so and use the defaults below.
 ...
 ----
 . Keep `SKILL.md` short. Put long material in `references/` and scripts in `scripts/` inside the skill folder and link to them.
-. Run `scripts/validate.sh`.
+. Set `Policy scope:` to one or more of `client`, `provider`, `api`, `account` (comma-separated). To narrow it, add a line such as `Policy keys: tokens, session.idleTimeout`.
+. Describe the skill for people in `docs/skills/<name>.html`: purpose, when to use it, example prompts and policy scope. This is an HTML fragment; do not copy the skill's instructions.
+. Run `scripts/validate.sh` and `python3 -m unittest discover -s tests -v` (on Windows, `py -3` instead of `python3`). GitHub Actions runs both on Linux, macOS and Windows.
 . Add a row to the skill table above.
-. Bump `version` in `.claude-plugin/plugin.json` *and* `.claude-plugin/marketplace.json` (keep them equal). Plugin users only see updates when the version changes.
-. Commit using conventional commits (`feat(skills): add oauth2-pkce`) and open a pull request.
+. Version following https://semver.org[Semantic Versioning]: set `metadata.version` in the skill (new skills start at `1.0.0`; patch = wording fixes, minor = compatible additions, major = changed or removed guidance). Then bump `version` in `.claude-plugin/plugin.json` *and* `.claude-plugin/marketplace.json` (keep them equal) by the highest change in the release (a new skill is at least minor). Plugin users only see updates when the collection version changes.
+. Commit using conventional commits with a gitmoji prefix (`✨ feat(skills): add oauth2-pkce`) and open a pull request.
 
 No registration is needed anywhere else: the plugin, `npx skills`, `install.sh` and the docs site all discover `skills/*/SKILL.md` automatically.
 
-Guidelines: one topic per skill, scope is authentication and authorization, no secrets or real tenant data, stay agent-neutral (no instructions specific to a single agent unless the skill is about it).
+Guidelines: keep dependencies minimal and the repository self-contained (bash and the Python standard library only, PowerShell for `install.ps1`, no external assets), one topic per skill, scope is authentication and authorization, no secrets or real tenant data, stay agent-neutral (no instructions specific to a single agent unless the skill is about it).
 
 == Publishing
 
-Pushing to `main` of https://github.com/Kikkirej/auth-skill-collection makes the repository installable as a marketplace; nothing needs to be registered. The docs site is deployed by `.github/workflows/pages.yml`. Enable it once under *Settings -> Pages -> Source: GitHub Actions*.
+Pushing to `main` of https://github.com/Kikkirej/auth-skill-collection makes the repository installable as a marketplace; nothing needs to be registered. The docs site is deployed by `.github/workflows/pages.yml`, only if all tests pass. Enable it once under *Settings -> Pages -> Source: GitHub Actions*.
 
 == License
 
