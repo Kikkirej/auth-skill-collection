@@ -1,0 +1,144 @@
+= Auth Skill Collection
+:toc:
+:toclevels: 2
+
+Authentication and authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC) for AI coding agents.
+All skills ship as one package: they are installed together and updated together.
+
+Docs site: https://kikkirej.github.io/auth-skill-collection/
+
+== Installation
+
+Every method installs *all* skills of the collection. Pick the one that fits your agent; the agents are listed alphabetically and are supported equally.
+
+=== Any agent (npx)
+
+Requires Node.js. Detects installed agents and links the skills into each of them.
+
+[source,shell]
+----
+npx skills add Kikkirej/auth-skill-collection -g
+----
+
+Update: `npx skills update`. Remove: `npx skills remove -g`.
+
+=== Per agent
+
+[cols="1,3,2",options="header"]
+|===
+| Agent | Install | User-level skills directory
+
+| Claude Code
+a|
+[source,text]
+----
+/plugin marketplace add Kikkirej/auth-skill-collection
+/plugin install auth-skills@auth-skill-collection
+----
+or `npx skills add Kikkirej/auth-skill-collection -g -a claude-code`
+| `~/.claude/skills`
+
+| Codex
+| `npx skills add Kikkirej/auth-skill-collection -g -a codex`
+| `~/.agents/skills`
+
+| Cursor
+| `npx skills add Kikkirej/auth-skill-collection -g -a cursor`
+| `~/.cursor/skills`
+
+| GitHub Copilot
+| `npx skills add Kikkirej/auth-skill-collection -g -a github-copilot`
+| `~/.copilot/skills`
+|===
+
+Project-level installs use the same folder names inside the repository (for example `.claude/skills`, `.agents/skills`, `.cursor/skills`, `.github/skills`).
+
+NOTE: Agent directories and the `npx skills` agent names follow the agents' current conventions and may change. If a path differs for your version, use the manual method with `--target`.
+
+=== Manual (git clone + symlinks)
+
+Works for any agent that reads `SKILL.md` folders. Skills are symlinked, so `git pull` updates all of them.
+
+[source,shell]
+----
+git clone https://github.com/Kikkirej/auth-skill-collection.git
+cd auth-skill-collection
+scripts/install.sh --agent claude      # or: codex, copilot, cursor (repeatable)
+scripts/install.sh --target ./.github/skills   # any other directory
+----
+
+=== Updating
+
+[cols="1,2",options="header"]
+|===
+| Method | Update
+
+| Claude Code plugin | `/plugin marketplace update auth-skill-collection`, then `/plugin update auth-skills@auth-skill-collection`. Third-party marketplaces do not auto-update by default; enable auto-update for the marketplace in `/plugin` if wanted.
+| `npx skills` | `npx skills update`
+| Manual | `git pull` in the clone (symlinks pick up changes; rerun `scripts/install.sh` to link newly added skills)
+|===
+
+=== Uninstalling
+
+* Claude Code plugin: `/plugin uninstall auth-skills@auth-skill-collection`
+* `npx skills`: `npx skills remove -g`
+* Manual: `scripts/install.sh --agent <name> --uninstall` (same flags as for install)
+
+=== Verify
+
+Start your agent and ask it to list available skills; `oidc-basics` should appear. You can also run `scripts/validate.sh` in the clone.
+
+== Skills
+
+[cols="1,3",options="header"]
+|===
+| Skill | Description
+
+| `oidc-basics` | Core OpenID Connect concepts and safe defaults for login flows. Example skill.
+|===
+
+== Repository layout
+
+[source,text]
+----
+.claude-plugin/        plugin.json + marketplace.json (Claude Code plugin packaging)
+skills/<name>/SKILL.md one directory per skill, the single source of truth for all agents
+scripts/install.sh     symlink skills into an agent's skills directory
+scripts/validate.sh    validate skills and manifests
+scripts/build-docs.py  build the GitHub Pages site
+docs/                  site template and styles
+AGENTS.md              instructions for coding agents working on this repo
+----
+
+[#adding-a-skill]
+== Adding a skill
+
+. Create `skills/<kebab-name>/SKILL.md`. The folder name must equal the `name` in the frontmatter.
++
+[source,markdown]
+----
+---
+name: my-skill
+description: What it does and when to use it (this text decides when an agent loads the skill).
+---
+
+# My skill
+...
+----
+. Keep `SKILL.md` short. Put long material in `references/` and scripts in `scripts/` inside the skill folder and link to them.
+. Run `scripts/validate.sh`.
+. Add a row to the skill table above.
+. Bump `version` in `.claude-plugin/plugin.json` *and* `.claude-plugin/marketplace.json` (keep them equal). Plugin users only see updates when the version changes.
+. Commit using conventional commits (`feat(skills): add oauth2-pkce`) and open a pull request.
+
+No registration is needed anywhere else: the plugin, `npx skills`, `install.sh` and the docs site all discover `skills/*/SKILL.md` automatically.
+
+Guidelines: one topic per skill, scope is authentication and authorization, no secrets or real tenant data, stay agent-neutral (no instructions specific to a single agent unless the skill is about it).
+
+== Publishing
+
+Pushing to `main` of https://github.com/Kikkirej/auth-skill-collection makes the repository installable as a marketplace; nothing needs to be registered. The docs site is deployed by `.github/workflows/pages.yml`. Enable it once under *Settings -> Pages -> Source: GitHub Actions*.
+
+== License
+
+https://eupl.eu/1.2/en[EUPL-1.2]. See `LICENSE`.

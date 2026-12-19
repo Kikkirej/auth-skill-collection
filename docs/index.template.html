@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auth Skill Collection</title>
+<meta name="description" content="Authentication and authorization skills for AI coding agents: Claude Code, Codex, Cursor, GitHub Copilot.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Auth Skill Collection</h1>
+<p class="lead">Authentication and authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC) for AI coding agents. One package, installed and updated together, works with Claude Code, Codex, Cursor and GitHub Copilot.</p>
+
+<h2 id="install">Install</h2>
+<p>Pick your agent. All options install every skill in the collection.</p>
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="any">Any agent (npx)</button>
+  <button role="tab" aria-selected="false" data-tab="claude">Claude Code</button>
+  <button role="tab" aria-selected="false" data-tab="codex">Codex</button>
+  <button role="tab" aria-selected="false" data-tab="cursor">Cursor</button>
+  <button role="tab" aria-selected="false" data-tab="copilot">GitHub Copilot</button>
+  <button role="tab" aria-selected="false" data-tab="manual">Manual</button>
+</div>
+
+<div class="panel" id="p-any">
+<p>Needs Node.js. Detects installed agents and links the skills into each.</p>
+<pre><code>npx skills add Kikkirej/auth-skill-collection -g</code></pre>
+<p>Update / remove:</p>
+<pre><code>npx skills update
+npx skills remove -g</code></pre>
+</div>
+
+<div class="panel" id="p-claude" hidden>
+<p>As a plugin from the marketplace (run inside Claude Code):</p>
+<pre><code>/plugin marketplace add Kikkirej/auth-skill-collection
+/plugin install auth-skills@auth-skill-collection</code></pre>
+<p>Update (or enable auto-update for the marketplace in <code>/plugin</code>):</p>
+<pre><code>/plugin marketplace update auth-skill-collection</code></pre>
+<p>Uninstall: <code>/plugin uninstall auth-skills@auth-skill-collection</code>. Alternatively use the npx or manual method.</p>
+</div>
+
+<div class="panel" id="p-codex" hidden>
+<pre><code>npx skills add Kikkirej/auth-skill-collection -g -a codex</code></pre>
+<p>Or manually, skills live in <code>~/.agents/skills</code> (user) or <code>.agents/skills</code> (project):</p>
+<pre><code>git clone https://github.com/Kikkirej/auth-skill-collection.git
+cd auth-skill-collection &amp;&amp; scripts/install.sh --agent codex</code></pre>
+<p>Update: <code>git pull</code> in the clone. Uninstall: <code>scripts/install.sh --agent codex --uninstall</code>.</p>
+</div>
+
+<div class="panel" id="p-cursor" hidden>
+<pre><code>npx skills add Kikkirej/auth-skill-collection -g -a cursor</code></pre>
+<p>Or manually, skills live in <code>~/.cursor/skills</code> (user) or <code>.cursor/skills</code> (project):</p>
+<pre><code>git clone https://github.com/Kikkirej/auth-skill-collection.git
+cd auth-skill-collection &amp;&amp; scripts/install.sh --agent cursor</code></pre>
+<p>Update: <code>git pull</code> in the clone. Uninstall: <code>scripts/install.sh --agent cursor --uninstall</code>.</p>
+</div>
+
+<div class="panel" id="p-copilot" hidden>
+<pre><code>npx skills add Kikkirej/auth-skill-collection -g -a github-copilot</code></pre>
+<p>Or manually, skills live in <code>~/.copilot/skills</code> (user) or <code>.github/skills</code> (project):</p>
+<pre><code>git clone https://github.com/Kikkirej/auth-skill-collection.git
+cd auth-skill-collection &amp;&amp; scripts/install.sh --agent copilot</code></pre>
+<p>Update: <code>git pull</code> in the clone. Uninstall: <code>scripts/install.sh --agent copilot --uninstall</code>.</p>
+</div>
+
+<div class="panel" id="p-manual" hidden>
+<p>Any agent that reads <code>SKILL.md</code> folders: link every directory under <code>skills/</code> into that agent's skills directory.</p>
+<pre><code>git clone https://github.com/Kikkirej/auth-skill-collection.git
+cd auth-skill-collection
+scripts/install.sh --target /path/to/agent/skills</code></pre>
+<p>Update: <code>git pull</code>. Uninstall: add <code>--uninstall</code>.</p>
+</div>
+
+<h2 id="skills">Skills</h2>
+<table>
+<thead><tr><th>Skill</th><th>Description</th></tr></thead>
+<tbody>
+<!--SKILLS-->
+</tbody>
+</table>
+
+<h2 id="add">Add a skill</h2>
+<ol>
+<li>Create <code>skills/&lt;kebab-name&gt;/SKILL.md</code> with frontmatter <code>name</code> (equal to the folder name) and <code>description</code> (what it does and when to use it).</li>
+<li>Keep the body short; put long material in <code>references/</code> next to it.</li>
+<li>Run <code>scripts/validate.sh</code>.</li>
+<li>Bump the version in <code>.claude-plugin/plugin.json</code> and <code>marketplace.json</code>.</li>
+<li>Open a pull request. This page and the skill table are generated from the <code>SKILL.md</code> files.</li>
+</ol>
+<p>Details: <a href="https://github.com/Kikkirej/auth-skill-collection#adding-a-skill">README</a>.</p>
+
+<footer>EUPL-1.2 · <a href="https://github.com/Kikkirej/auth-skill-collection">Source on GitHub</a></footer>
+</main>
+<script>
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(id){tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===id));
+document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+id);}
+tabs.forEach(t=>t.onclick=()=>{show(t.dataset.tab);history.replaceState(null,'','#'+t.dataset.tab)});
+if(tabs.some(t=>t.dataset.tab===location.hash.slice(1)))show(location.hash.slice(1));
+document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.className='copy';b.textContent='Copy';
+b.onclick=()=>navigator.clipboard.writeText(pre.innerText).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)});pre.appendChild(b);});
+</script>
+</body>
+</html>
