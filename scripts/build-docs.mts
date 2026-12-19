@@ -162,7 +162,13 @@ function scopeRows(): string {
   }).join("\n");
 }
 
-const list: string[] = [];
+/** Groups of the skill list on the start page. The end of the name decides; the last group takes the rest. */
+const KINDS = [
+  { id: "review", title: "Review and check", text: "Look at what you have and write a report.", names: /-(review|check)$/ },
+  { id: "setup", title: "Set up and fix", text: "Change your project so that it follows the policy.", names: /-setup$/ },
+  { id: "basics", title: "Policy and basics", text: "Set your rules and get the concepts right.", names: /^/ },
+].map((kind) => ({ ...kind, rows: [] as string[] }));
+
 for (const folder of readdirSync(join(root, "skills")).sort()) {
   const source = `skills/${folder}/SKILL.md`;
   if (!existsSync(join(root, source))) continue;
@@ -170,14 +176,17 @@ for (const folder of readdirSync(join(root, "skills")).sort()) {
   const field = (pattern: RegExp) => frontmatter.match(pattern)?.[1].trim() ?? "";
   const name = field(/^name:(.*)$/m), version = field(/^\s+version:(.*)$/m);
   const content = read(`docs/skills/${name}.html`);
-  // The start page shows the summary and the example prompts of each docs page.
+  // The start page shows the summary and the first example prompt of each docs page. Its search covers all prompts.
   const summary = content.match(/^<p>(.*?)<\/p>/s)?.[1];
-  const prompts = content.match(/<ul class="prompts">.*?<\/ul>/s)?.[0];
-  if (!summary || !prompts) {
-    throw new Error(`docs/skills/${name}.html: must start with a <p> summary and contain a <ul class="prompts">`);
+  const prompts = content.match(/<ul class="prompts">(.*?)<\/ul>/s)?.[1];
+  const example = prompts?.match(/<li>(.*?)<\/li>/s)?.[1];
+  if (!summary || !prompts || !example) {
+    throw new Error(`docs/skills/${name}.html: must start with a <p> summary and contain a <ul class="prompts"> with an example`);
   }
-  list.push(`<article>\n<h3><a href="skills/${name}.html">${escape(name)}</a></h3>\n`
-    + `<p>${summary}</p>\n${prompts}\n</article>`);
+  const search = prompts.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").replaceAll('"', "&quot;").trim();
+  KINDS.find((kind) => kind.names.test(name))!.rows.push(
+    `<li data-search="${search}"><h4><a href="skills/${name}.html">${escape(name)}</a></h4>\n`
+    + `<p>${summary}</p>\n<p class="example">${example}</p></li>`);
   write(`skills/${name}.html`, fill(read("docs/skill.template.html"), {
     NAME: escape(name),
     VERSION: escape(version),
@@ -188,9 +197,13 @@ for (const folder of readdirSync(join(root, "skills")).sort()) {
   }));
 }
 
+const total = KINDS.reduce((sum, { rows }) => sum + rows.length, 0);
+const groups = KINDS.filter(({ rows }) => rows.length).map(({ id, title, text, rows }) =>
+  `<section class="group" id="${id}">\n<div><h3>${title}</h3>\n<p>${text}</p></div>\n<ul>\n${rows.join("\n")}\n</ul>\n</section>`);
+
 write("index.html", fill(read("docs/index.template.html"), {
-  SKILLS: list.join("\n"), DEMO: policyDemo(), SCOPES: scopeRows(), TOTAL: String(known.size),
+  SKILLS: groups.join("\n"), COUNT: String(total), DEMO: policyDemo(), SCOPES: scopeRows(), TOTAL: String(known.size),
 }));
 for (const file of ["style.css", "site.js"]) copyFileSync(join(root, "docs", file), join(out, file));
 write(".nojekyll", "");
-console.log(`built ${out} with ${list.length} skill(s)`);
+console.log(`built ${out} with ${total} skill(s)`);

@@ -28,11 +28,41 @@
 </header>
 
 <main id="main">
-<section id="skills" class="skills">
-<h2>What you can ask for</h2>
-<div class="list">
-<!--SKILLS-->
+<section id="steps" class="steps">
+<h2>Three steps to a safe setup</h2>
+<ol class="flow">
+<li class="first"><div class="step">
+<h3>1. Install the skills</h3>
+<p>Paste the prompt above into your agent, or <a href="#install">install them yourself</a>.</p>
+</div></li>
+<li class="second"><div class="step optional">
+<h3>2. Write a policy <span>(optional)</span></h3>
+<p>Describe your rules or name an existing policy to build on. Your agent writes the <a href="#policy">policy file</a>.</p>
 </div>
+<p class="without">No policy? The safe default applies.</p></li>
+<li class="third">
+<div class="step review">
+<h3>3. Review what you have</h3>
+<p>Run the <a href="#review">review skills</a> that fit your project. Each writes a report.</p>
+</div>
+<p class="loop"><span class="down">Fix what the report finds</span> <span class="up">Review again</span></p>
+<div class="step setup">
+<h3>3. Or create a safe setup</h3>
+<p>Run a <a href="#setup">setup skill</a>. It builds or fixes the configuration to follow your policy.</p>
+</div>
+</li>
+</ol>
+</section>
+
+<section id="skills" class="skills">
+<div class="head">
+<h2>What you can ask for</h2>
+<form class="needs-js" id="find" role="search">
+<label class="search">Find a skill <input type="search" name="text" autocomplete="off" spellcheck="false" placeholder="Keycloak, Spring, PKCE"></label>
+<p role="status"><!--COUNT--> skills</p>
+</form>
+</div>
+<!--SKILLS-->
 </section>
 
 <section id="policy" class="demo">
@@ -57,7 +87,7 @@
 
 <section class="scopes">
 <h2>Each skill reads only its part</h2>
-<p>A skill for login clients has nothing to say about your password rules. The policy has <!--TOTAL--> parameters, and each belongs to one or more of four areas.</p>
+<p>A skill for login clients has nothing to say about your password rules. The policy has <!--TOTAL--> parameters, and each belongs to one or more of five areas.</p>
 <table>
 <thead><tr><th>Area</th><th>Covers</th><th>Parameters</th></tr></thead>
 <tbody>

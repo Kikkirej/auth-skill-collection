@@ -50,14 +50,50 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .offer { font-size: clamp(1.2rem, 1.75vw, 1.65rem); line-height: 1.35; max-inline-size: 27ch; }
 .prompt { max-inline-size: 42rem; }
 .prompt > code { display: block; margin-block: .85rem 1.25rem; overflow-wrap: anywhere; line-height: 1.5; }
-.main-action { border: 0; border-radius: .4rem; padding: .85rem 1.5rem; min-inline-size: 14.5rem; font-weight: 620; background: var(--band-ink); color: var(--band); }
+.main-action { border: 0; border-radius: .4rem; padding: .85rem 1.5rem; min-inline-size: min(14.5rem, 100%); font-weight: 620; background: var(--band-ink); color: var(--band); }
 .main-action:hover { box-shadow: inset 0 0 0 2px var(--band-ink), inset 0 0 0 4px var(--band); }
 
 /* Start page */
 main > section { padding: clamp(3.5rem, 8vw, 8rem) var(--side) 0; }
-.skills { display: grid; grid-template-columns: 4fr 5fr; gap: var(--gap); }
-.skills article + article { margin-block-start: 3.5rem; }
-.skills article > p { margin-block: .4rem 1.1rem; color: var(--soft); max-inline-size: 45ch; }
+/* The flow picture: boxes in a grid, joined by borders. --run is the space a connector crosses. */
+.flow { --run: clamp(3rem, 5vw, 5rem); --wire: 2px solid var(--ink); list-style: none; padding: 0; margin-block-start: 2.5rem; display: grid; grid-template-columns: 4fr 5fr 6fr; column-gap: var(--run); }
+.flow li { position: relative; display: flex; flex-direction: column; justify-content: center; min-inline-size: 0; }
+.flow :is(li, .step, .loop)::before, .second::after { content: ""; position: absolute; }
+.step { position: relative; padding: 1.25rem 1.4rem 1.4rem; background: var(--code); }
+.step h3 { margin-block-end: .5rem; }
+.step h3 span { font-weight: 400; }
+.optional { background: var(--paper); outline: 2px dashed var(--ink); outline-offset: -2px; }
+.review, .setup { background: var(--mark); color: var(--mark-ink); }
+.flow li:not(.first) .step::after { content: ""; position: absolute; inset-block-start: calc(50% - .45rem); inset-inline-start: -.8rem; inline-size: .8rem; block-size: .9rem; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.second { padding-block: 5rem; }
+.second::before, .third::before { inset-block-start: calc(50% - 1px); inset-inline-start: calc(-1 * var(--run)); inline-size: calc(var(--run) - .5rem); border-block-start: var(--wire); }
+.third::before { inline-size: calc(var(--run) / 2); }
+.second::after { inset-block: 1.5rem 50%; inset-inline: calc(var(--run) / -2) calc(var(--run) / -2 - 2px); border: var(--wire); border-block-end: 0; }
+.without { position: absolute; z-index: 1; inset-block-start: 1.5rem; inset-inline: 0; translate: 0 -50%; inline-size: fit-content; margin-inline: auto; padding-inline: .6rem; background: var(--paper); text-align: center; line-height: 1.3; }
+.flow :is(.review, .setup, .loop)::before { inset-inline-start: calc(var(--run) / -2); inline-size: calc(var(--run) / 2 - .5rem); border-inline-start: var(--wire); }
+.flow .review::before { inset-block: calc(50% - 1px) 0; border-block-start: var(--wire); }
+.flow .setup::before { inset-block: 0 calc(50% - 1px); border-block-end: var(--wire); }
+.loop { position: relative; display: flex; flex-wrap: wrap; gap: .25rem 2rem; padding: .6rem 1.4rem; }
+.flow .loop::before { inset-block: 0; }
+.loop span { position: relative; display: flex; align-items: center; min-block-size: 3rem; padding-inline-start: 1.5rem; }
+.loop span::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: .9rem; background: currentColor; clip-path: polygon(calc(50% - 1px) 0, calc(50% + 1px) 0, calc(50% + 1px) calc(100% - .8rem), 100% calc(100% - .8rem), 50% 100%, 0 calc(100% - .8rem), calc(50% - 1px) calc(100% - .8rem)); }
+.loop .up::before { rotate: 180deg; }
+
+/* The skill list grows with the collection: one row per skill, one example. */
+.head { display: flex; flex-wrap: wrap; gap: 1.5rem var(--gap); align-items: end; justify-content: space-between; }
+.head form { inline-size: min(22rem, 100%); }
+.head [role=status] { margin-block-start: .5rem; color: var(--soft); }
+.group { margin-block-start: 3rem; }
+.group > div > p { color: var(--soft); margin-block: .25rem 1rem; }
+.group ul { list-style: none; padding: 0; border-block-start: 1px solid var(--line); }
+.group li { display: grid; grid-template-columns: 4fr 5fr 5fr; gap: .3rem var(--gap); padding-block: 1.1rem; border-block-end: 1px solid var(--line); }
+.group li > * { min-inline-size: 0; }
+.group h4 { font-size: 1.125rem; line-height: 1.4; }
+.example { color: var(--soft); }
+.example::before { content: "“"; }
+.example::after { content: "”"; }
+
+/* Example prompts on the skill pages */
 .prompts { list-style: none; padding: 0; font-size: clamp(1.2rem, 1.8vw, 1.6rem); line-height: 1.3; }
 .prompts li { margin-block-start: .7rem; text-indent: -.45em; padding-inline-start: .45em; }
 .prompts li::before { content: "“"; }
@@ -142,6 +178,7 @@ footer { margin-block-start: clamp(4rem, 9vw, 9rem); padding: 1.5rem var(--side)
 .article > :is(.filter, .sections, .parameters) { max-inline-size: 76rem; }
 .filter { display: grid; grid-template-columns: auto minmax(12rem, 22rem); gap: 1.25rem var(--gap); align-items: end; justify-content: start; margin-block-start: 1.75rem; }
 .search input { display: block; inline-size: 100%; margin-block-start: .5rem; font: inherit; padding: .55rem .8rem; color: inherit; background: var(--paper); border: 1px solid currentColor; border-radius: .4rem; }
+.search input::placeholder { color: var(--soft); opacity: 1; }
 .filter [role=status] { grid-column: 1 / -1; }
 .sections { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-block-start: 1rem; }
 .sections a { padding-block: .3rem; }
@@ -157,7 +194,20 @@ main > .parameters { margin-block-start: 3rem; padding: 0; }
 .parameters tr:target :is(span, p) { color: inherit; }
 
 @media (max-width: 860px) {
-  .skills, .demo .intro, .pane, main > .fixed, .file, .add { grid-template-columns: minmax(0, 1fr); }
+  .flow { grid-template-columns: minmax(0, 1fr); row-gap: 2.5rem; --rail: 1.25rem; }
+  /* One rail runs past the optional step, so skipping it stays visible. */
+  .flow li:not(.first) { padding: 0 0 0 3.25rem; }
+  .flow .second::after, .flow .third::before { inset-block: -2.5rem 0; inset-inline: var(--rail) auto; inline-size: 0; border: 0; border-inline-start: var(--wire); }
+  .flow .third::before { inset-block-end: 50%; }
+  .flow .second::before { display: none; }
+  .flow li:not(.first) .step::before { inset-block: calc(50% - 1px) auto; inset-inline-start: calc(var(--rail) - 3.25rem); inline-size: calc(3.25rem - var(--rail) - .5rem); block-size: 0; border: 0; border-block-start: var(--wire); }
+  .flow li:not(.first) .setup::before { inset-block: 0 calc(50% - 1px); block-size: auto; border: 0; border-inline-start: var(--wire); border-block-end: var(--wire); }
+  .flow .loop::before { inset-inline-start: calc(var(--rail) - 3.25rem); inline-size: 0; }
+  .without { position: static; translate: none; margin: .75rem 0 0; padding: 0; text-align: start; }
+  .loop { padding-inline: 0; }
+  .group li { grid-template-columns: 2fr 3fr; }
+  .group .example { grid-column: 2; }
+  .demo .intro, .pane, main > .fixed, .file, .add { grid-template-columns: minmax(0, 1fr); }
   .fixed ul { grid-column: 1; grid-row: auto; margin-block-start: 2rem; }
   .demo .intro { gap: 1rem; }
   .answer { min-block-size: 22rem; }
@@ -171,6 +221,8 @@ main > .parameters { margin-block-start: 3rem; padding: 0; }
   .prompt { margin-block-start: 1.5rem; display: flex; flex-direction: column; }
   .offer { max-inline-size: none; }
   .main-action { inline-size: 100%; }
+  .group li { grid-template-columns: minmax(0, 1fr); padding-block: .9rem; }
+  .group .example { display: none; }
   .agents > div, .filter { grid-template-columns: minmax(0, 1fr); }
   .agents dt { padding-block-start: 0; }
   .layers li:nth-child(2) { margin-inline-start: 5%; }

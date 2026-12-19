@@ -97,6 +97,13 @@ copyTest("docs build", (copy) => {
     assert.ok(read("index.html").includes(`href="skills/${name}.html"`), name);
     assert.ok(!read("skills", `${name}.html`).includes("<!--"), name);
   }
+  // One row per skill in the group for its name, so the start page stays short.
+  const group = (id: string) => read("index.html").match(new RegExp(`<section class="group" id="${id}">.*?</section>`, "s"))![0];
+  assert.equal(read("index.html").match(/class="example"/g)!.length, SKILLS.length);
+  for (const [id, name] of [
+    ["review", "auth-keycloak-external-check"], ["review", "auth-spring-security-review"],
+    ["setup", "auth-spring-security-setup"], ["basics", "auth-policy"],
+  ]) assert.ok(group(id).includes(`href="skills/${name}.html"`), name);
   assert.ok(read("skills", "auth-policy.html")
     .includes("<code>accessTokenMaxLifetime</code></td><td><code>PT10M</code>"));
 });

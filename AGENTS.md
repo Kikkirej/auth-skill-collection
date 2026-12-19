@@ -30,7 +30,9 @@ Collection of authentication/authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC)
 - No secrets, tokens, or real tenant/customer data in examples; use placeholders (`example.com`, `CLIENT_ID`).
 - Skills must be security-correct by default (PKCE, validate `iss`/`aud`/`exp`/`nonce`, no `alg: none`, no implicit flow).
 - Every skill follows the shared policy (`skills/auth-policy/`) and checks only the entries in its scope. New parameters need a description, scopes and a default in the schema and default policy. A changed default value is a major change of `auth-policy`.
-- Every skill has a page at `docs/skills/<name>.html`, written for people; create or update it whenever the skill changes. Do not copy the skill's instructions into it.
+- Every skill that reviews or checks something always writes a report file, following its `references/report-template.md`, also if the result is incomplete or clean.
+- Policy settings for a single product go into a section and scope of their own (`keycloak`), listed in `PRODUCT_SCOPES` in `policy.mts`. Only skills for this product use the scope, and a policy for other projects never mentions it.
+- Every skill has a page at `docs/skills/<name>.html`, written for people; create or update it whenever the skill changes. Do not copy the skill's instructions into it. The start page lists only its summary and first example prompt, grouped by the end of the skill name (`KINDS` in `build-docs.mts`), so that it stays short with many skills.
 - Every test must also run in GitHub Actions. Write unit tests with `node:test` in `tests/*.test.mts`, where `.github/workflows/test.yml` discovers them; add any other kind of test to that workflow in the same change.
 - README is AsciiDoc; keep install wording identical to the site (`docs/index.template.html`) when changing either.
 - Commits: conventional commits with a gitmoji prefix (`✨ feat(skills): ...`, `📝 docs: ...`, `🐛 fix: ...`, `🔧 chore: ...`). Do not push unless asked.

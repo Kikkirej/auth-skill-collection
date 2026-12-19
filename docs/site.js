@@ -1,4 +1,4 @@
-// Copy buttons, the policy demo and the parameter filter. The pages are readable without this file.
+// Copy buttons, the skill search, the policy demo and the parameter filter. The pages are readable without this file.
 document.documentElement.classList.add("js");
 
 async function copy(button, source) {
@@ -28,6 +28,29 @@ for (const pre of document.querySelectorAll("pre:not([data-plain])")) {
   button.setAttribute("aria-live", "polite");
   button.addEventListener("click", () => copy(button, pre));
   box.append(pre, button);
+}
+
+const find = document.getElementById("find");
+if (find) {
+  const rows = [...document.querySelectorAll(".group li")];
+  const update = () => {
+    const words = find.elements.text.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const row of rows) {
+      const text = `${row.textContent} ${row.dataset.search}`.toLowerCase();
+      row.hidden = !words.every((word) => text.includes(word));
+      if (!row.hidden) shown++;
+    }
+    for (const group of document.querySelectorAll(".group")) group.hidden = !group.querySelector("li:not([hidden])");
+    find.querySelector("[role=status]").textContent = !shown ? "No skill matches. Try another word."
+      : words.length ? `${shown} of ${rows.length} skills` : `${rows.length} skills`;
+  };
+  const clear = () => { find.reset(); update(); };
+  // A link to a group must work while a search hides it.
+  for (const link of document.querySelectorAll('a[href="#review"], a[href="#setup"]')) link.addEventListener("click", clear);
+  find.addEventListener("input", update);
+  find.addEventListener("submit", (event) => event.preventDefault());
+  update();
 }
 
 const demo = document.getElementById("try");
