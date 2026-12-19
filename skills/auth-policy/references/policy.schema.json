@@ -750,6 +750,18 @@
           "x-stricter": "order",
           "x-order": ["1.2", "1.3"]
         },
+        "allowedCipherSuites": {
+          "description": "Accepted TLS cipher suites (IANA names). The default follows the SSL Labs server test: suites with forward secrecy and AEAD encryption are good, CBC suites are weak. Suites without forward secrecy and broken ones cannot be allowed. DHE suites need parameters of 2048 bits or more.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256", "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256", "TLS_AES_128_CCM_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_128_CCM", "TLS_ECDHE_ECDSA_WITH_AES_256_CCM", "TLS_DHE_RSA_WITH_AES_128_CCM", "TLS_DHE_RSA_WITH_AES_256_CCM", "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA", "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"]
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "x-scope": ["client", "provider", "api"],
+          "x-stricter": "fewer"
+        },
         "hstsMinMaxAge": {
           "description": "Minimum Strict-Transport-Security max-age.",
           "type": "string",
@@ -768,6 +780,81 @@
           "type": "boolean",
           "x-scope": ["client", "provider", "api"],
           "x-stricter": "true"
+        }
+      }
+    },
+    "keycloak": {
+      "description": "Settings that exist only in Keycloak. Used by the Keycloak skills; leave this section out if you do not use Keycloak.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowAccountConsole": {
+          "description": "Offer the Account Console and Account API to users. Without them, apps must offer changes of password, second factor and sessions in another way.",
+          "type": "boolean",
+          "x-scope": ["keycloak"],
+          "x-stricter": "false"
+        },
+        "allowPublicAdminConsole": {
+          "description": "The Admin Console can be reached from the internet.",
+          "type": "boolean",
+          "x-scope": ["keycloak"],
+          "x-stricter": "false"
+        },
+        "allowPublicAdminApi": {
+          "description": "The Admin REST API can be reached from the internet.",
+          "type": "boolean",
+          "x-scope": ["keycloak"],
+          "x-stricter": "false"
+        },
+        "allowPublicMasterRealm": {
+          "description": "The login and token endpoints of the master realm can be reached from the internet.",
+          "type": "boolean",
+          "x-scope": ["keycloak"],
+          "x-stricter": "false"
+        },
+        "allowPublicManagement": {
+          "description": "Metrics and health endpoints can be reached from the internet.",
+          "type": "boolean",
+          "x-scope": ["keycloak"],
+          "x-stricter": "false"
+        },
+        "allowApplicationsInMasterRealm": {
+          "description": "Applications and their users may be in the master realm, which controls the whole server.",
+          "type": "boolean",
+          "x-scope": ["keycloak"],
+          "x-stricter": "false"
+        },
+        "requireFixedHostname": {
+          "description": "Set the public address in the server configuration instead of taking it from request headers.",
+          "type": "boolean",
+          "x-scope": ["keycloak"],
+          "x-stricter": "true"
+        },
+        "allowSelfRegistration": {
+          "description": "Anyone can create an account in a realm.",
+          "type": "boolean",
+          "x-scope": ["keycloak"],
+          "x-stricter": "false"
+        },
+        "allowAnonymousClientRegistration": {
+          "description": "Clients can be registered without a token.",
+          "type": "boolean",
+          "x-scope": ["keycloak"],
+          "x-stricter": "false"
+        },
+        "allowFullScope": {
+          "description": "A client may put all roles of the user into its tokens (Full Scope Allowed).",
+          "type": "boolean",
+          "x-scope": ["keycloak"],
+          "x-stricter": "false"
+        },
+        "sslRequired": {
+          "description": "Require SSL setting of a realm: for every request, or only for requests from public addresses.",
+          "type": "string",
+          "enum": ["external", "all"],
+          "x-scope": ["keycloak"],
+          "x-stricter": "order",
+          "x-order": ["external", "all"]
         }
       }
     },

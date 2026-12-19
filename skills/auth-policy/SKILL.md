@@ -2,7 +2,7 @@
 name: auth-policy
 description: Create, change, check or explain the auth policy (auth-policy.json) that sets security requirements for all skills in this collection, such as password rules, token and session lifetimes, allowed grants and algorithms, MFA, lockout, authorization and audit. Use when a team wants to define or review such requirements, share them between projects, record an exception, or when another auth skill needs to resolve the policy.
 metadata:
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # Auth policy
@@ -60,6 +60,9 @@ If neither `bun --version` works nor `node --version` reports 22.18 or newer (ol
 | `provider` | The identity provider or authorization server |
 | `api` | A resource server that validates tokens and authorizes requests |
 | `account` | User accounts, credentials and recovery |
+| `keycloak` | Settings that exist only in Keycloak |
+
+The scope `keycloak` is for one product. The helper leaves it out unless it is asked for with `--scope keycloak` or `--key`, or a policy file has a `keycloak` section. Do the same when you read the files yourself.
 
 ## Fixed rules
 
@@ -80,7 +83,9 @@ No policy can turn these off:
    - how sensitive is the data, and which rules (law, customer, company) apply?
    - are local passwords used, or only federated or passwordless login?
    - which legacy systems limit the options?
-3. Write only values that differ from the layers below, so later improvements to the default still arrive. Always include `"schemaVersion": 1`.
+
+   Do not ask about Keycloak unless the project uses it or the user mentions it.
+3. Write only values that differ from the layers below, so later improvements to the default still arrive. Always include `"schemaVersion": 1`. **Write a `keycloak` section only if Keycloak is in use**, for example as issuer, realm export, dependency or container, or if the user asks for it. Otherwise leave it out completely, and do not mention it.
 4. Before writing, show the user every value that is weaker than the layer below. Suggest a stricter alternative. If the weaker value stays, record it in `exceptions` with the user's reason and, if possible, an end date. Do not invent a reason.
 5. Write `auth-policy.json` to the repository root, or the shared file to the place the user chose. Do not put secrets in it.
 6. Run `check` for the whole policy and fix all errors.

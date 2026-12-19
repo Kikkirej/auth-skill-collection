@@ -63,6 +63,7 @@ Entries that are not listed have no Spring setting: look for application code, o
 | `audit.events` | Servlet: listeners for authentication and authorization events, login failure handler. WebFlux: success, failure, logout and access-denied handlers. Own audit code. | Servlet: events for login, logout and refused access, but **none for a failed OAuth2/OIDC login**. WebFlux (checked in 7.2 with OIDC login; confirm for other versions): **no events** for login, failed login, logout or refused access. Publishing events does not store them. Actuator records audit events only if an `AuditEventRepository` bean exists. |
 | `transport.hstsMinMaxAge` | `headers().httpStrictTransportSecurity()` | 1 year, sent on HTTPS requests only |
 | `transport.minTlsVersion` | `server.ssl.*`, SSL bundles, or the proxy | Often decided by the proxy |
+| `transport.allowedCipherSuites` | `server.ssl.ciphers`, options of an SSL bundle, or the proxy | Java's own list, which is wider than the policy. Often decided by the proxy: then not verifiable here. |
 | `transport.allowWildcardCorsOrigin` | `CorsConfigurationSource`, `@CrossOrigin`, `WebMvcConfigurer`, gateway | `@CrossOrigin` without arguments allows every origin |
 | `transport.requireCsrfProtection` | `csrf(...)` | On. Requests with a bearer token are exempt with `oauth2ResourceServer`. |
 

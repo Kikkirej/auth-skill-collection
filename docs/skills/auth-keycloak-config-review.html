@@ -42,10 +42,10 @@
 <h2>What it cannot see</h2>
 <ul>
 <li>Which people have admin rights or have set up a second factor, because users are not in the export.</li>
-<li>The server configuration, such as HTTPS, the proxy or whether the Admin Console can be reached from the internet.</li>
+<li>The server configuration, such as HTTPS, the proxy or whether the Admin Console can be reached from the internet. <a href="auth-keycloak-external-check.html">auth-keycloak-external-check</a> looks at these from the outside.</li>
 <li>How your applications handle tokens and sessions.</li>
 </ul>
 <p>The report lists these points and who can answer them. The skill does not connect to your server and does not change its settings.</p>
 
 <h2>Which policy rules it follows</h2>
-<p>The skill reads three parts of your <a href="auth-policy.html">auth policy</a>: <a href="auth-policy.html?scope=provider#parameters">provider rules</a>, <a href="auth-policy.html?scope=client#parameters">client rules</a> for the registered clients, and <a href="auth-policy.html?scope=account#parameters">account rules</a> if users have passwords in Keycloak.</p>
+<p>The skill reads four parts of your <a href="auth-policy.html">auth policy</a>: <a href="auth-policy.html?scope=provider#parameters">provider rules</a>, <a href="auth-policy.html?scope=keycloak#parameters">Keycloak rules</a>, <a href="auth-policy.html?scope=client#parameters">client rules</a> for the registered clients, and <a href="auth-policy.html?scope=account#parameters">account rules</a> if users have passwords in Keycloak.</p>

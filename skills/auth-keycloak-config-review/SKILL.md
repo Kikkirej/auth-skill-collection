@@ -2,7 +2,7 @@
 name: auth-keycloak-config-review
 description: Review the configuration of a Keycloak server from its realm exports and write a Markdown report with findings per realm, policy compliance and fixes. Asks for an export of every realm and explains how to create it in the Admin Console, which masks client secrets and leaves out users and keys. Checks clients, redirect URIs, grants, PKCE, token and session lifetimes, password policy, MFA flows, brute force protection, identity providers, LDAP, roles, service accounts and event logging. Use when asked to audit, verify, check or document Keycloak, a realm export or realm-export.json, or to compare a realm with the auth policy. Not for setting up Keycloak or for reviewing application code.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Keycloak config review
@@ -11,7 +11,7 @@ Review realm exports and write one Markdown report. Do not change the exports or
 
 ## Policy
 
-Policy scope: client, provider, account
+Policy scope: client, provider, account, keycloak
 
 Before giving advice or changing code, resolve the policy as described in [auth-policy](../auth-policy/SKILL.md#using-the-policy-from-another-skill) and read, check and report only the entries in this scope. Its values override numbers in this skill. If `auth-policy` is not installed, say so in the report, check only the fixed rules listed in the policy mapping, and do the rest of the review as usual.
 
@@ -105,7 +105,7 @@ Group equal findings, for example "PKCE not required" for twelve clients, but na
 
 ### 7. Write the report
 
-Use the report template. Write to the path the user names, otherwise to `keycloak-report.md` in the project root. If the file exists, compare with it first, then ask before replacing it. Write in the language the user uses.
+**Always write the report file**, also if the result is incomplete, the user asked only one question or nothing was found. An answer in the chat does not replace it. If no export arrived, there is nothing to report yet. Use the report template. Write to the path the user names, otherwise to `keycloak-report.md` in the project root. If that repository is public or has nothing to do with the server, write the file to a folder outside of it and name the full path. If the file exists, compare with it first, then ask before replacing it. Write in the language the user uses.
 
 For each fix, give the path in the Admin Console. Warn if it can break something: requiring PKCE, for example, locks out clients that do not send it.
 

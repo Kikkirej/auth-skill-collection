@@ -14,7 +14,9 @@ import { parseArgs } from "node:util";
 const SCRIPT = realpathSync(fileURLToPath(import.meta.url));
 export const REFERENCES = join(dirname(dirname(SCRIPT)), "references");
 const FILE_NAME = "auth-policy.json";
-export const SCOPES = ["client", "provider", "api", "account"];
+export const SCOPES = ["client", "provider", "api", "account", "keycloak"];
+/** Scopes for one product. Left out unless they are asked for or a policy file has a section with this name. */
+export const PRODUCT_SCOPES = ["keycloak"];
 const META = ["$schema", "schemaVersion", "extends", "exceptions"];
 const KEYWORDS = [
   "$schema", "title", "description", "type", "properties", "additionalProperties", "required",
@@ -317,10 +319,11 @@ export function evaluate(layers: Layer[], scopes: string[] = [], keys: string[] 
   for (const key of keys) {
     if (![...known.keys()].some((p) => matches(p, key))) throw new PolicyError(`unknown parameter or section: ${key}`);
   }
+  const unused = PRODUCT_SCOPES.filter((scope) => !layers.some(({ name, data }) => name !== "default" && Object.hasOwn(data, scope)));
+  const inScope = (sub: Schema) => sub["x-scope"]!.some((s) => (scopes.length ? scopes.includes(s) : keys.length || !unused.includes(s)));
   const wanted = new Set([...known].filter(([path, sub]) =>
-    (!scopes.length || sub["x-scope"]!.some((s) => scopes.includes(s)))
-    && (!keys.length || keys.some((key) => matches(path, key)))).map(([path]) => path));
-  const full = wanted.size === known.size;
+    inScope(sub) && (!keys.length || keys.some((key) => matches(path, key)))).map(([path]) => path));
+  const full = (!scopes.length && !keys.length) || wanted.size === known.size;
 
   const values = new Map<string, Json>();
   const sources = new Map<string, string>();
@@ -381,7 +384,7 @@ export function checkDefinition(): string[] {
     }
   }
   const path = join(REFERENCES, "default-policy.json");
-  const result = evaluate([{ name: "default", path, data: readJson(path) }]);
+  const result = evaluate([{ name: "default", path, data: readJson(path) }], SCOPES);
   errors.push(...result.errors);
   for (const p of known.keys()) if (!result.values.has(p)) errors.push(`default: ${p}: missing`);
   return errors;
@@ -391,7 +394,8 @@ const USAGE = `Usage: policy.mts show|check [options]
 
 Show or check the auth policy that applies to a project.
 
-  --scope SCOPE   only this scope: ${SCOPES.join(", ")} (repeatable)
+  --scope SCOPE   only this scope: ${SCOPES.join(", ")} (repeatable);
+                  without it, keycloak is included only if a policy file has a keycloak section
   --key PATH      only this parameter or section, e.g. tokens or password.minLength (repeatable)
   --project FILE  project policy to use instead of searching for one
   --strict        also fail on weaker values without a valid exception

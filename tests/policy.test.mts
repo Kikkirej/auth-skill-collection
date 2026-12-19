@@ -210,6 +210,27 @@ policyTest("keys narrow the scope", (f) => {
   assert.throws(() => f.run([], ["nope"]), PolicyError);
 });
 
+policyTest("keycloak entries appear only if used", (f) => {
+  const shown = (scopes: string[] = [], keys: string[] = []) => [...f.run(scopes, keys).values.keys()].filter((p) => p.startsWith("keycloak."));
+  assert.deepEqual(shown(), []);
+  assert.deepEqual(shown(["client", "provider", "api", "account"]), []);
+  assert.ok(shown(["keycloak"]).includes("keycloak.allowAccountConsole"));
+  assert.deepEqual(shown([], ["keycloak.sslRequired"]), ["keycloak.sslRequired"]);
+  f.assertError({ token: {} }, "unknown section"); // still a full check
+
+  f.project({ keycloak: { allowAccountConsole: true } });
+  assert.ok(shown().includes("keycloak.sslRequired"));
+  assert.match(f.run().warnings[0], /allowAccountConsole: true is weaker than false/);
+  assert.deepEqual(f.run(["provider"]).warnings, []);
+  f.assertError({ keycloak: { allowAcountConsole: true } }, "unknown parameter");
+});
+
+policyTest("cipher suites", (f) => {
+  f.assertError({ transport: { allowedCipherSuites: ["TLS_RSA_WITH_AES_128_GCM_SHA256"] } }, "not allowed");
+  f.project({ transport: { allowedCipherSuites: ["TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"] } });
+  assert.match(f.run().warnings[0], /weaker/);
+});
+
 // Finding files
 
 policyTest("nearest project file wins", (f) => {

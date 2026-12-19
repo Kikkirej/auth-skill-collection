@@ -2,7 +2,7 @@
 name: auth-spring-security-review
 description: Review the Spring Security setup of a Spring or Spring Boot project (servlet or WebFlux, Java, Kotlin or XML) and write a Markdown report with a summary, policy compliance, other findings and an overview of what is secured how. Compares with an earlier report and respects accepted risks in .auth-exceptions. Checks the auth policy, antipatterns and the effective security configuration, including filter chains, OAuth2/OIDC login, resource servers, method security, sessions, CSRF, CORS, password and client secret storage, custom API keys and actuator. Use when asked to audit, verify, review or document Spring Security, to check a Spring app against the auth policy, or to find out which endpoints are protected. Not for writing a new security configuration.
 metadata:
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Spring Security review
@@ -116,7 +116,7 @@ Then give each finding:
 
 ### 9. Write the report
 
-Use the report template. Problems come first: everything that is good goes into the appendix. Write to the path the user names, otherwise to `spring-security-report.md` in the project root. If that file exists, compare with it first, then ask before replacing it, or add the date to the name. Write in the language the user uses.
+**Always write the report file**, also if the result is incomplete, the user asked only one question or nothing was found. An answer in the chat does not replace it. Use the report template. Problems come first: everything that is good goes into the appendix. Write to the path the user names, otherwise to `spring-security-report.md` in the project root. If the repository is public, offer a folder outside of it. If that file exists, compare with it first, then ask before replacing it, or add the date to the name. Write in the language the user uses.
 
 Then tell the user the result, the errors, what changed since the last report and where the report is. Mention that it describes weaknesses, so they should decide whether it belongs in version control.
 

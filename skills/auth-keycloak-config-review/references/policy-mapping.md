@@ -72,4 +72,18 @@ Only for realms where users have credentials. With LDAP, the directory may enfor
 | `audit.retention` | `eventsExpiration` and realm `attributes.adminEventsExpiration`; missing or `0` means no end. If events go elsewhere through `eventsListeners`, retention is decided there. |
 | `privacy.allowedScopes`, `allowPiiInAccessToken` | `defaultClientScopes` and `optionalClientScopes` of the client; mappers with `access.token.claim` = `"true"` for personal data |
 | `privacy.subjectType` | Mapper `oidc-sha256-pairwise-sub-mapper` means pairwise |
-| `transport.*` | `sslRequired`: `none` is an error, `external` allows HTTP from private addresses (note). `browserSecurityHeaders.strictTransportSecurity`. `webOrigins` for CORS. The TLS version is not verifiable. |
+| `transport.*` | `browserSecurityHeaders.strictTransportSecurity`. `webOrigins` for CORS. TLS version and cipher suites are not verifiable. |
+
+## Keycloak
+
+Level: warning, unless the table or the checks name another. If the policy allows something, it is no finding; note it in the configuration overview if it matters.
+
+| Entry | In the export |
+| --- | --- |
+| `keycloak.allowAccountConsole` | Client `account`: `enabled` is `false` if the console is off. Disabling only `account-console` leaves the page and its API online. Turning it off takes password, second factor and sessions out of the users' hands unless applications link to them with `kc_action`: say so in the fix. |
+| `keycloak.allowSelfRegistration` | Realm `registrationAllowed`. Together with the other problems under "Accounts" in the checks: the level named there. |
+| `keycloak.allowAnonymousClientRegistration` | See "Anonymous client registration" in the checks. Error. |
+| `keycloak.allowFullScope` | `fullScopeAllowed` of own clients, with the levels under "Clients" in the checks |
+| `keycloak.allowApplicationsInMasterRealm` | Export of `master`: clients that are not built in, and identity providers or registration for ordinary users |
+| `keycloak.sslRequired` | Realm `sslRequired`. `none` is always an error. |
+| `keycloak.allowPublic...`, `keycloak.requireFixedHostname` | Not in an export: they depend on the server and its proxy. Not verifiable here; point to `auth-keycloak-external-check`. A realm attribute `frontendUrl` fixes the address for this realm only. |
