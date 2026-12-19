@@ -4,7 +4,12 @@ Antipatterns and configuration checks. E = error, W = warning, N = note: startin
 
 ## Versions and setup
 
-- W: Spring Boot or Spring Security version without security fixes. E if a published advisory applies to a feature in use.
+- E: A known CVE affects the Spring Boot or Spring Security version in use. This applies even if the app does not use the affected feature: that can change with the next commit. Put all CVEs of one product in one finding, and state for each one its severity, the fixed version and whether the feature is in use.
+- W: The version no longer gets security fixes, with no known CVE.
+- N: A newer stable version exists, with no known CVE.
+
+In all three cases, recommend the newest stable release. If that is a new major or minor version, also name the newest patch release of the line in use as a quick first step, provided it fixes all known CVEs. Never recommend milestones, release candidates or snapshots.
+
 - W: Spring Security version overridden so that it no longer matches Spring Boot.
 - W: Removed or deprecated API that holds back updates (`WebSecurityConfigurerAdapter`, `authorizeRequests`, `and()`, `AntPathRequestMatcher`).
 - E: Security switched off by profile, property or `@ConditionalOn...` in a way that can reach production, such as a permissive chain for every profile except `prod`.

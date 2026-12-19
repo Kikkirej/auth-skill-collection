@@ -45,6 +45,9 @@
 <p>The value of <code>finding</code> is the key shown with each finding. Accepted findings stay in the report, marked as accepted, but no longer affect the result. They count again after the end date, or if they become more severe. The <a href="auth-policy.html">fixed policy rules</a>, such as token validation, cannot be accepted.</p>
 <p>Commit this file, so that your team can review what has been accepted.</p>
 
+<h2>Spring versions</h2>
+<p>The report always names the newest Spring Boot and Spring Security version. If a CVE is known for the version you use, that is an error, even if your application does not use the affected feature. The agent needs internet access for this check; without it, the report says that the check was not done.</p>
+
 <h2>What it cannot see</h2>
 <p>The skill reads code and configuration. It does not change your code or start your application, and it does not replace a penetration test. Settings that live elsewhere, such as token lifetimes at your identity provider, are listed as not verifiable.</p>
 
