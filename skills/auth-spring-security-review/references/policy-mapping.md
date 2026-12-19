@@ -60,7 +60,7 @@ Entries that are not listed have no Spring setting: look for application code, o
 | `authorization.roleSource` | `JwtAuthenticationConverter`, `GrantedAuthoritiesMapper`, user services | Resource server: scopes as `SCOPE_...`. Roles from other claims need a converter. |
 | `authorization.maxPermissionStaleness` | API: token lifetime. Session login: authorities are fixed **at login**, so the session lifetime counts unless the app reloads them. | Session lifetime |
 | `authorization.allowWildcardPermissions` | Authority names and comparison code | - |
-| `audit.events` | `AuthenticationEventPublisher` listeners, authorization events, own audit code | Publishing events does not store them. Actuator records audit events only if an `AuditEventRepository` bean exists. |
+| `audit.events` | Servlet: listeners for authentication and authorization events, login failure handler. WebFlux: success, failure, logout and access-denied handlers. Own audit code. | Servlet: events for login, logout and refused access, but **none for a failed OAuth2/OIDC login**. WebFlux (checked in 7.2 with OIDC login; confirm for other versions): **no events** for login, failed login, logout or refused access. Publishing events does not store them. Actuator records audit events only if an `AuditEventRepository` bean exists. |
 | `transport.hstsMinMaxAge` | `headers().httpStrictTransportSecurity()` | 1 year, sent on HTTPS requests only |
 | `transport.minTlsVersion` | `server.ssl.*`, SSL bundles, or the proxy | Often decided by the proxy |
 | `transport.allowWildcardCorsOrigin` | `CorsConfigurationSource`, `@CrossOrigin`, `WebMvcConfigurer`, gateway | `@CrossOrigin` without arguments allows every origin |

@@ -184,6 +184,9 @@ Raise a separate finding for each of these:
 
 Missing events are a deviation from the policy entry `audit.events`. Also check:
 
+- W: A listener waits for an event that is never published, so nothing is recorded although the code looks complete. The entry is not met for these events. Typical cases:
+  - WebFlux: `@EventListener` for `AuthenticationSuccessEvent`, `LogoutSuccessEvent`, `AuthorizationDeniedEvent` or similar, or a Spring Boot `AuditEventRepository` that relies on them. It works only if the app publishes the events itself.
+  - Servlet: a listener for `AbstractAuthenticationFailureEvent` as the only record of failed OAuth2/OIDC logins. It needs a failure handler on `oauth2Login`, or an `AuthenticationEventPublisher` that maps these exceptions; the latter misses failures before authentication starts, such as a wrong `state`.
 - W: Events are published, but no listener stores them, or only `InMemoryAuditEventRepository` does in production.
 - W: Log entries without user, time, action or outcome.
 - W: User input written to the log without neutralising line breaks, so that entries can be forged.

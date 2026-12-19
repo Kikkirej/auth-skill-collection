@@ -2,7 +2,7 @@
 name: auth-spring-security-review
 description: Review the Spring Security setup of a Spring or Spring Boot project (servlet or WebFlux, Java, Kotlin or XML) and write a Markdown report with a summary, policy compliance, other findings and an overview of what is secured how. Compares with an earlier report and respects accepted risks in .auth-exceptions. Checks the auth policy, antipatterns and the effective security configuration, including filter chains, OAuth2/OIDC login, resource servers, method security, sessions, CSRF, CORS, password and client secret storage, custom API keys and actuator. Use when asked to audit, verify, review or document Spring Security, to check a Spring app against the auth policy, or to find out which endpoints are protected. Not for writing a new security configuration.
 metadata:
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Spring Security review
@@ -92,7 +92,7 @@ These checks are mandatory, also if no search hit points to them. They are descr
 ### 5. Trace outgoing calls and audit logging
 
 - **Outgoing calls**: find HTTP clients (`RestClient`, `WebClient`, `RestTemplate`, Feign, HTTP service clients), messaging, LDAP and mail. For each target, record how the app authenticates, whether it acts as the user or as itself, and whether the connection is encrypted.
-- **Audit logging**: for each event in `audit.events` of the policy, find out whether it is logged, where it goes and whether it names the user, time and outcome. Events that only the identity provider can see are not verifiable here.
+- **Audit logging**: for each event in `audit.events` of the policy, find out whether it is logged, whether the code that logs it is ever called (see the policy mapping), where it goes and whether it names the user, time and outcome. Events that only the identity provider can see are not verifiable here.
 
 ### 6. Check the policy
 

@@ -27,6 +27,9 @@
 <p>What is already good is in an appendix: positive findings and all policy requirements that are met. The first sections show only what needs attention.</p>
 <p>The report is saved as <code>spring-security-report.md</code> in your project unless you name another file. It describes weaknesses, so think about who can read it before you commit it.</p>
 
+<h2>Security logging</h2>
+<p>The skill checks whether logins, failed logins, logouts and refused access are really recorded. Spring does not announce all of these events, and in WebFlux applications it announces none of them, so logging code can look complete and still never run.</p>
+
 <h2 id="accept">Accept a risk</h2>
 <p>If you decide to live with a finding, ask your agent to accept it. The agent needs a reason and who accepts it, and records both in <code>.auth-exceptions</code> in your project root. You can also edit the file yourself:</p>
 <pre><code>{
