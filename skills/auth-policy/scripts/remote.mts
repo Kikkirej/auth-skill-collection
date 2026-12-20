@@ -112,7 +112,7 @@ function loadGit(address: string): Remote {
     for (const name of GIT_LOCATION) delete env[name];
     const git = (...args: string[]): Buffer => {
       // Without a shell, and away from the project, so that its git settings do not apply.
-      const { status, stdout, stderr, error } = spawnSync("git", args, {
+      const { status, signal, stdout, stderr, error } = spawnSync("git", args, {
         cwd: folder, env, timeout: TIMEOUT, maxBuffer: MAX_BYTES, windowsHide: true, stdio: ["ignore", "pipe", "pipe"],
       });
       const code = (error as NodeJS.ErrnoException | undefined)?.code;
@@ -120,7 +120,7 @@ function loadGit(address: string): Remote {
       if (code === "ETIMEDOUT") throw new Error("git did not answer within 60 seconds");
       if (code === "ENOBUFS") throw new Error("larger than 1 MiB");
       if (error) throw error;
-      if (status !== 0) throw new Error(stderr.toString().trim() || `git ended with status ${status}`);
+      if (status !== 0) throw new Error(stderr.toString().trim() || (signal ? `git was stopped by ${signal}` : `git ended with status ${status}`));
       return stdout;
     };
     // The temporary repository must use the same hash algorithm as the remote one.
@@ -131,7 +131,11 @@ function loadGit(address: string): Remote {
     const content = git("cat-file", "blob", `${commit}:${path}`);
     return { label: `git+${remote}#${ref}:${path} (commit ${commit})`, content };
   } finally {
-    rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
+    try {
+      rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
+    } catch {
+      // Windows may still lock the files. A leftover temporary folder must not hide the policy or the real error.
+    }
   }
 }
 

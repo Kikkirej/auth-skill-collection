@@ -132,7 +132,7 @@ Start your agent and ask it to list available skills; `auth-oidc-basics` should 
 |===
 | Skill | Version | Description
 
-| `auth-policy` | 2.2.0 | Create, change and check the policy that sets security requirements for all skills.
+| `auth-policy` | 2.2.1 | Create, change and check the policy that sets security requirements for all skills.
 | `auth-oidc-basics` | 2.0.1 | Core OpenID Connect concepts and safe defaults for login flows. Example skill.
 | `auth-keycloak-config-review` | 1.1.0 | Review Keycloak realm exports against the policy and for risky settings, and write a Markdown report.
 | `auth-oidc-external-check` | 1.0.0 | Check any OpenID Connect provider from the outside by its issuer URL: TLS and cipher suites, discovery document, signing keys, token endpoint and, for a named client, PKCE and redirect URIs. Writes a Markdown report.
