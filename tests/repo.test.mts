@@ -101,6 +101,10 @@ copyTest("docs build", (copy) => {
   // One row per skill in the group for its name, so the start page stays short.
   const group = (id: string) => read("index.html").match(new RegExp(`<section class="group" id="${id}">.*?</section>`, "s"))![0];
   assert.equal(read("index.html").match(/class="example"/g)!.length, SKILLS.length);
+  // Every group has a link above the list, with the number of its skills.
+  const links = [...read("index.html").match(/<nav class="sections kinds".*?<\/nav>/s)![0].matchAll(/href="#(\w+)">[^<]*<span>(\d+)</g)];
+  assert.equal(links.length, read("index.html").match(/<section class="group"/g)!.length);
+  for (const [, id, count] of links) assert.equal(group(id).match(/<li /g)!.length, Number(count), id);
   for (const [id, name] of [
     ["review", "auth-keycloak-external-check"], ["review", "auth-oidc-external-check"], ["review", "auth-spring-security-review"],
     ["setup", "auth-spring-security-setup"], ["design", "auth-account-design"], ["design", "auth-authz-design"], ["debug", "auth-login-debug"], ["basics", "auth-policy"],

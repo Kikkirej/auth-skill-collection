@@ -79,16 +79,24 @@ main > section { padding: clamp(3.5rem, 8vw, 8rem) var(--side) 0; }
 .loop span::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: .9rem; background: currentColor; clip-path: polygon(calc(50% - 1px) 0, calc(50% + 1px) 0, calc(50% + 1px) calc(100% - .8rem), 100% calc(100% - .8rem), 50% 100%, 0 calc(100% - .8rem), calc(50% - 1px) calc(100% - .8rem)); }
 .loop .up::before { rotate: 180deg; }
 
-/* The skill list grows with the collection: one row per skill, one example. */
+/* The skill list grows with the collection: the group beside its skills, one sentence and one example per skill. */
 .head { display: flex; flex-wrap: wrap; gap: 1.5rem var(--gap); align-items: end; justify-content: space-between; }
 .head form { inline-size: min(22rem, 100%); }
 .head [role=status] { margin-block-start: .5rem; color: var(--soft); }
-.group { margin-block-start: 3rem; }
-.group > div > p { color: var(--soft); margin-block: .25rem 1rem; }
+.kinds { margin-block-start: 1.75rem; }
+.kinds a { padding-block: .6rem; }
+.kinds span { color: var(--soft); font-variant-numeric: tabular-nums; }
+.group { margin-block-start: 2.5rem; display: grid; grid-template-columns: 4fr 10fr; gap: 1rem var(--gap); }
+.group > * { min-inline-size: 0; }
+/* The heading stays in view while its skills scroll past. */
+.group > div { position: sticky; inset-block-start: 1.5rem; align-self: start; }
+.group > div > p { color: var(--soft); margin-block-start: .25rem; }
 .group ul { list-style: none; padding: 0; border-block-start: 1px solid var(--line); }
-.group li { display: grid; grid-template-columns: 4fr 5fr 5fr; gap: .3rem var(--gap); padding-block: 1.1rem; border-block-end: 1px solid var(--line); }
+.group li { display: grid; grid-template: auto 1fr / 5fr 4fr; gap: .2rem var(--gap); padding-block: 1rem; border-block-end: 1px solid var(--line); }
 .group li > * { min-inline-size: 0; }
+.group p { text-wrap: pretty; }
 .group h4 { font-size: 1.125rem; line-height: 1.4; }
+.group .example { grid-area: 1 / 2 / span 2; }
 .example { color: var(--soft); }
 .example::before { content: "“"; }
 .example::after { content: "”"; }
@@ -208,8 +216,8 @@ main > .parameters { margin-block-start: 3rem; padding: 0; }
   .flow .loop::before { inset-inline-start: calc(var(--rail) - 3.25rem); inline-size: 0; }
   .without { position: static; translate: none; margin: .75rem 0 0; padding: 0; text-align: start; }
   .loop { padding-inline: 0; }
-  .group li { grid-template-columns: 2fr 3fr; }
-  .group .example { grid-column: 2; }
+  .group { grid-template-columns: minmax(0, 1fr); }
+  .group > div { position: static; }
   .demo .intro, .pane, main > .fixed, .file, .add { grid-template-columns: minmax(0, 1fr); }
   .fixed ul { grid-column: 1; grid-row: auto; margin-block-start: 2rem; }
   .demo .intro { gap: 1rem; }
