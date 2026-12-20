@@ -2,7 +2,7 @@
 name: auth-code-review
 description: Review the authentication and authorization of any project, in any language and framework, and write a Markdown report with a summary, policy compliance, other findings and an overview of what is secured how. Hands the parts that a specialised auth skill covers (for example Spring Security or Keycloak) to that skill; for everything else it reads the documentation of the frameworks in use, reconstructs the effective configuration and checks the implementation. Compares with an earlier report and respects accepted risks in .auth-exceptions. Use when asked to audit, review or document login, tokens, sessions, passwords, roles or access control in code, and when no skill exists for the framework at hand. Not for writing a new security configuration, and not a general code review.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Auth code review
@@ -30,7 +30,7 @@ Narrow the scope to what the application does, and resolve the policy once per s
 
 ## References
 
-- [references/delegation.md](references/delegation.md): how to find a specialised skill and hand work over to it
+- [references/delegation.md](references/delegation.md): how to find a specialised skill, hand work over to it and merge the results
 - [references/checks.md](references/checks.md): language-neutral checks with severity
 - [references/report-template.md](references/report-template.md): the structure of the report
 - [references/accepted-risks.md](references/accepted-risks.md): finding keys, comparison with an earlier report, and accepted risks in `.auth-exceptions`
@@ -62,7 +62,7 @@ Read the first four before reviewing, and the standards when you write the repor
 
 ### 2. Delegate to specialised skills
 
-Follow [references/delegation.md](references/delegation.md). In short: for each technology found in step 1, look for an installed skill that reviews exactly that, run it for the parts it covers, and carry its result into your report instead of repeating its checks. Tell the user which skills you used and which parts you review yourself.
+Follow [references/delegation.md](references/delegation.md). In short: for each technology found in step 1, look for an installed skill that reviews exactly that, run it for the parts it covers, and carry its result into your report instead of repeating its checks. Ask the user before using a skill from outside this collection. Tell the user which skills you used and which parts you review yourself.
 
 ### 3. Read the documentation of what has no specialised skill
 
@@ -108,13 +108,15 @@ Go through every policy entry in the applicable scopes. For each, find in the do
 
 Go through every section of [references/checks.md](references/checks.md), not only the ones that search hits lead to. Then look for problems that are not listed, especially in custom middleware, token handling, user lookup and authorization helpers.
 
+If the project has several parts, also compare them with each other, as described under "Where the parts meet" in [references/delegation.md](references/delegation.md#where-the-parts-meet).
+
 Note positive findings on the way, with the same evidence as problems: protections that go beyond the framework defaults, sound design decisions, tests that cover access rules. A default that nobody changed is not a positive finding, and neither is the mere absence of a problem. Do not add any to soften the result; "None" is a valid answer.
 
 ### 9. Verify and rate
 
 Reread each error and warning with the code open and try to disprove it: does another layer, a default of this version or the framework already prevent it? Drop or downgrade what does not hold.
 
-Then give each finding:
+If specialised skills were used, [merge their results](references/delegation.md#merging-the-results) with yours: remove duplicates, set one status per policy entry and match the accepted risks. Then give each finding:
 
 - **Confidence**: *Confirmed* if code and configuration prove it, *Likely* if it depends on something you cannot see. For *Likely*, say how to confirm it.
 - **Effort** of the fix, including tests: *Small* (a setting or a few lines), *Medium* (changes in several places), *Large* (new concept, other teams or a migration).
@@ -124,7 +126,7 @@ Then give each finding:
 
 **Always write the report file**, also if the result is incomplete, the user asked only one question or nothing was found. An answer in the chat does not replace it. Use the report template. Problems come first: everything that is good goes into the appendix. Write to the path the user names, otherwise to `auth-code-review-report.md` in the project root. If the repository is public, offer a folder outside of it. If that file exists, compare with it first, then ask before replacing it, or add the date to the name. Write in the language the user uses.
 
-Then tell the user the result, the errors, what changed since the last report and where the report is. Mention that it describes weaknesses, so they should decide whether it belongs in version control.
+Then tell the user the result, the errors, what changed since the last report and where the report is. Mention that it describes weaknesses, so they should decide whether it belongs in version control. If another skill fits as the next step, name it, but do not start it unasked.
 
 ## Severity
 

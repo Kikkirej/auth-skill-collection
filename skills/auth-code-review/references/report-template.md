@@ -10,9 +10,9 @@ The reader may not know the code or the framework. Say what can happen and what 
 
 IDs: `P1`, `P2`... for policy deviations, `F1`, `F2`... for other findings. Findings that come from a specialised skill keep the ID of its report with a prefix, such as `spring:F2`, and are described there, not here. Keys, numbering in later reports and accepted findings: see [accepted-risks.md](accepted-risks.md). If a policy entry covers a problem, report it in section 2 only.
 
-**Result**: *Failed* with at least one error, *Passed with warnings* with at least one warning, otherwise *Passed*. Counts include the findings of specialised skills. Accepted findings do not count. Not verifiable entries do not change the result, but the summary must mention them.
+**Result**: *Failed* with at least one error, *Passed with warnings* with at least one warning, otherwise *Passed*. Counts include the findings of specialised skills, each problem once even if several reports contain it (see [delegation.md](delegation.md#merging-the-results)). Accepted findings do not count. Not verifiable entries do not change the result, but the summary must mention them.
 
-**Status in section 2**: *Met*, *Not met*, *Not verifiable*, *Not applicable*.
+**Status in section 2**: *Met*, *Not met*, *Not verifiable*, *Not applicable*. With several parts, the worst status counts; name the parts that cause it.
 
 **Fixed rules**: signature, `iss`, `aud`, `exp` and `nonce` are validated; `alg: none` is never accepted; PKCE with S256 and no implicit flow; exact redirect URIs; no plain text or fast password hashes; no passwords, tokens or secrets in logs; no passwords shorter than 8 characters. In section 2, list only those that are not met or not verifiable; the appendix lists the met ones.
 
@@ -49,11 +49,13 @@ IDs: `P1`, `P2`... for policy deviations, `F1`, `F2`... for other findings. Find
 
 ### How the review was done
 
-| Part | Reviewed with | Version | Report |
-| --- | --- | --- | --- |
-| <module or component> | <specialised skill, or "this skill with documentation"> | <skill version> | <path of its report, or "-"> |
+| Part | Reviewed with | Version | Complete | Report |
+| --- | --- | --- | --- | --- |
+| <module or component> | <specialised skill, or "this skill with documentation"> | <skill version> | <yes, or "incomplete: reason"> | <path of its report, or "-"> |
 
 **Documentation used** (parts without a specialised skill): <framework, version, URL of each page that a finding relies on, newest stable version, known CVEs: finding ID, none, or not checked>
+
+**Next steps**: <skills that fit the follow-up, at most three, each with the finding IDs. Leave out if none fits.>
 
 ### Changes since <date of the last report>
 
@@ -120,7 +122,7 @@ Policy checked with the helper script: <yes, with result / no, because ...>
 <If accepted, add "(accepted)" to the title and this line first:>
 - **Accepted** by <team> on <date> until <date, or "no end date">: <reason>
 
-<Deviations found by a specialised skill: one line each with its ID and a pointer to its report.>
+<Deviations found by a specialised skill: one line each with its ID and a pointer to its report. For a problem in several reports, one line with all IDs.>
 
 ### Not verifiable
 
@@ -149,7 +151,7 @@ Policy checked with the helper script: <yes, with result / no, because ...>
 | Key | Finding | Accepted by | Until | Effect |
 | --- | --- | --- | --- | --- |
 
-<Every entry in `.auth-exceptions`, for both sections. Effect: accepted, or why the entry has no effect (expired, more severe now, fixed rule, incomplete, no matching finding). Without the file: "No `.auth-exceptions` found.">
+<Every entry in `.auth-exceptions`, for both sections. Effect: accepted, or why the entry has no effect (expired, more severe now, fixed rule, incomplete, no matching finding in any report, or not checked because its part was not reviewed in full). Without the file: "No `.auth-exceptions` found.">
 
 ## 4. Summary of the auth configuration
 

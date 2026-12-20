@@ -19,6 +19,7 @@
 
 <h2>Specialised skills first</h2>
 <p>If a more specialised review skill is installed for part of your project, such as <a href="auth-spring-security-review.html">Spring Security review</a> or <a href="auth-keycloak-config-review.html">Keycloak config review</a>, this skill hands that part over to it and uses its result. It then checks what the specialised skill does not see: other modules and languages, hand-written token checks, gateways and how the parts fit together. The report says which skill reviewed which part.</p>
+<p>The results are merged into one: a problem that two skills find counts once, and a policy requirement is met only if every part meets it. If a skill stops halfway, the report says what was not checked. Skills from outside this collection are used only if you agree. At the end, the report can suggest a skill for the next step, such as fixing a Spring configuration, but nothing starts unless you ask for it.</p>
 
 <h2>Without a specialised skill</h2>
 <p>The skill reads the official documentation of the frameworks and libraries you use, for the version you use. It looks up the secure configuration, the defaults and the known vulnerabilities, rebuilds how requests are authenticated and authorized, and compares the code with that. Each finding that depends on the documentation names the page and the version. It never relies on what it remembers about a default or a CVE. The agent needs internet access for this; without it, the report says what could not be checked.</p>
