@@ -9,7 +9,7 @@
       "name": "auth-skills",
       "source": "./",
       "description": "Authentication and authorization skills for AI coding agents.",
-      "version": "2.13.1"
+      "version": "2.13.2"
     }
   ]
 }

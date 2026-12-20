@@ -234,7 +234,15 @@ Guidelines: keep dependencies on the user's computer minimal (TypeScript on Node
 
 Pushing to `main` of https://github.com/Kikkirej/auth-skill-collection makes the repository installable as a marketplace; nothing needs to be registered. The docs site is deployed by `.github/workflows/pages.yml`, only if all tests pass. Enable it once under *Settings -> Pages -> Source: GitHub Actions*.
 
-To publish a release, create a GitHub release from `main` whose tag is the collection version in `.claude-plugin/plugin.json`, without a leading `v` (for example `1.2.3`). `.github/workflows/release.yml` then runs the tests and attaches `auth-skills.zip`, the plugin for Claude Desktop and Cowork. It fails if the tag and the version differ.
+To publish a release, push a tag on `main` that is the collection version in `.claude-plugin/plugin.json`, without a leading `v`:
+
+[source,bash]
+----
+git tag 1.2.3
+git push origin 1.2.3
+----
+
+`.github/workflows/release.yml` then runs the tests and publishes a GitHub release with generated notes and `auth-skills.zip`, the plugin for Claude Desktop and Cowork. It fails if the tag and the version differ. Do not create the release on GitHub yourself: releases are immutable, so the ZIP cannot be added after publishing. The release notes can still be edited.
 
 == License
 

@@ -1,7 +1,7 @@
 name: Release
 on:
-  release:
-    types: [published]
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
 permissions:
   contents: read
 jobs:
@@ -11,9 +11,9 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     permissions:
-      contents: write # attach the ZIP to the release
+      contents: write # create the release
     env:
-      TAG: ${{ github.event.release.tag_name }}
+      TAG: ${{ github.ref_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
@@ -32,4 +32,6 @@ jobs:
         working-directory: _dist/auth-skills
         run: zip -r ../auth-skills.zip .
       # The name has no version, so releases/latest/download/auth-skills.zip always works.
-      - run: gh release upload "$TAG" _dist/auth-skills.zip --clobber
+      # Releases are immutable: no files can be added once they are published. With a file given,
+      # gh creates a draft, uploads the file and only then publishes the release.
+      - run: gh release create "$TAG" _dist/auth-skills.zip --verify-tag --title "$TAG" --generate-notes
