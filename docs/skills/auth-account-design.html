@@ -1,0 +1,38 @@
+<p>Helps you decide how people sign up, sign in, get back in after a loss and leave, and writes the decisions down as a design document. Covers passkeys, passwords, multi-factor authentication, recovery, help desk and linked logins.</p>
+
+<h2>What you can ask</h2>
+<ul class="prompts">
+<li>Design the login and account recovery for our customer portal. We want to introduce passkeys.</li>
+<li>We are making a second factor mandatory. What happens to people who lose their phone?</li>
+<li>Should someone who signs in with Google get the existing account with the same email address?</li>
+<li>Which actions should ask the user to sign in again?</li>
+<li>What may our help desk do when somebody cannot get in?</li>
+</ul>
+
+<h2>When it helps</h2>
+<ul>
+<li>You are building a new login or moving to another identity provider.</li>
+<li>You want to add passkeys or a second factor without locking people out.</li>
+<li>Your login is strong, but nobody has looked at the password reset or the help desk.</li>
+<li>You are adding social or company logins to existing accounts.</li>
+</ul>
+
+<h2>What you get</h2>
+<p>A Markdown document that developers, support and product owners can read:</p>
+<ul>
+<li>how each <strong>group of users</strong> signs in, with a main way and a fallback</li>
+<li>the <strong>way back</strong> after a lost password, a lost device or both, and what an attacker would need to use it</li>
+<li>rules for <strong>linking logins</strong>, changing the email address, notifications and deletion</li>
+<li><strong>15 cases</strong> played through, such as a lost phone, a stolen mailbox or a false call to the help desk, with the result for your design</li>
+<li>a comparison with your policy, and the open questions</li>
+</ul>
+
+<h2>What it does not do</h2>
+<ul>
+<li>It does not change code or provider settings, and it does not review existing code. Use <a href="auth-code-review.html">auth-code-review</a> for a review.</li>
+<li>It does not decide what users may do after signing in. Use <a href="auth-authz-design.html">auth-authz-design</a> for that.</li>
+<li>It does not give legal advice. Questions about data protection or required identity checks are listed for the person responsible.</li>
+</ul>
+
+<h2>Which policy rules it follows</h2>
+<p>The skill reads the <a href="auth-policy.html?scope=account#parameters">account rules</a> in your <a href="auth-policy.html">auth policy</a>: passwords, second factors, protection against guessing, recovery, audit events and inactive accounts. A design that is weaker than the policy is shown as a deviation, not hidden.</p>

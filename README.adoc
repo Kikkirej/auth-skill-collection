@@ -128,6 +128,7 @@ Start your agent and ask it to list available skills; `auth-oidc-basics` should 
 | `auth-code-review` | 1.0.0 | Review the authentication and authorization of any project in any language or framework, delegating to specialised skills where they exist, and write a Markdown report.
 | `auth-login-debug` | 1.0.0 | Find out why a login or token fails, fix the cause and prove it: from configuration and logs, then the browser or a HAR file, with mitmproxy as a backup for calls between servers.
 | `auth-flow-explain` | 1.0.1 | Explain login and token flows by rebuilding them from access logs or a HAR file (or from configuration), and draw them as sequence diagrams in a Markdown report.
+| `auth-account-design` | 1.0.0 | Design accounts from sign-up to deletion: passkeys, passwords, MFA, step-up, recovery, help desk and linked logins, played through with typical attacks and losses, written as a design document.
 | `auth-authz-design` | 1.0.0 | Design authorization (RBAC, ABAC, ReBAC): roles, permissions, tenants and enforcement points, checked against the policy, written as a design document.
 | `auth-spring-security-setup` | 1.0.0 | Set up or fix Spring Security according to the policy, with tests for every change.
 |===

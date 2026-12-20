@@ -102,7 +102,7 @@ copyTest("docs build", (copy) => {
   assert.equal(read("index.html").match(/class="example"/g)!.length, SKILLS.length);
   for (const [id, name] of [
     ["review", "auth-keycloak-external-check"], ["review", "auth-oidc-external-check"], ["review", "auth-spring-security-review"],
-    ["setup", "auth-spring-security-setup"], ["design", "auth-authz-design"], ["debug", "auth-login-debug"], ["basics", "auth-policy"],
+    ["setup", "auth-spring-security-setup"], ["design", "auth-account-design"], ["design", "auth-authz-design"], ["debug", "auth-login-debug"], ["basics", "auth-policy"],
   ]) assert.ok(group(id).includes(`href="skills/${name}.html"`), name);
   assert.ok(read("skills", "auth-policy.html")
     .includes("<code>accessTokenMaxLifetime</code></td><td><code>PT10M</code>"));
