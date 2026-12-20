@@ -52,4 +52,5 @@ Also check for a runtime: the helper scripts need Node.js 22.18 or newer, or Bun
 ## Alternatives
 
 - Claude Code users can instead run `/plugin marketplace add Kikkirej/auth-skill-collection` and `/plugin install auth-skills@auth-skill-collection`. These are slash commands only the user can run; tell them so if they prefer that route.
+- Claude Desktop, Cowork and claude.ai: the user uploads a ZIP file; you cannot do it for them. Point them to https://kikkirej.github.io/auth-skill-collection/install.html and mention that the skills fit best in a coding agent.
 - With Node.js: `npx skills add Kikkirej/auth-skill-collection -g`.

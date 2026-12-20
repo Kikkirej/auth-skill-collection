@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Other ways to install · Auth Skill Collection</title>
+<meta name="description" content="Install the auth skills in Claude Desktop, Claude Cowork, claude.ai and similar apps, or from a git clone.">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+<nav aria-label="Main">
+<a class="home" href="index.html">Auth Skill Collection</a>
+<a href="index.html#skills">Skills</a>
+<a href="index.html#policy">Policy</a>
+<a href="index.html#install">Install</a>
+<a href="https://github.com/Kikkirej/auth-skill-collection">GitHub</a>
+</nav>
+<h1>Other ways to install</h1>
+<p>For <a href="#desktop">Claude Desktop, Cowork and claude.ai</a>, for <a href="#other">similar apps</a>, or <a href="#manual">from a git clone</a>.</p>
+</header>
+
+<main id="main">
+<section id="desktop" class="install">
+<h2>Claude Desktop, Cowork and claude.ai</h2>
+
+<h3 id="coding-agent">Use a coding agent if you can</h3>
+<p>These skills are made for work on a project, and a coding agent such as Claude Code, Codex, Grok Build (fka Cursor) or GitHub Copilot works right inside it. There, the skills can:</p>
+<ul>
+<li>read the whole project with its configuration and its <code>auth-policy.json</code></li>
+<li>fix what a review finds, and run your tests to prove the fix</li>
+<li>reach your local application and your login server, to debug a login or check the server from outside</li>
+</ul>
+<p><a href="index.html#install">Install the skills in a coding agent</a></p>
+<p>The desktop apps are a good choice for work that needs no project: designing accounts or permissions, writing a policy, learning the concepts, or reviewing a Keycloak export, a log or a few files that you add.</p>
+
+<h3 id="upload">Upload the plugin</h3>
+<ol>
+<li>Download <a href="https://github.com/Kikkirej/auth-skill-collection/releases/latest/download/auth-skills.zip">auth-skills.zip</a> from the latest release. Do not unpack it.</li>
+<li>In Claude, turn on code execution under <em>Settings → Capabilities</em>.</li>
+<li>Open <em>Plugins</em> in the sidebar, select <em>Add</em>, then <em>Upload plugin</em>, and choose the ZIP file.</li>
+<li>Start a new chat or task and ask which auth skills are available.</li>
+</ol>
+<p>Team and Enterprise: an owner can add the plugin for everyone under <em>Organization settings → Plugins &amp; skills → Add → Upload a plugin</em>, and may have to allow code execution and skills first. Menu names can differ between versions of the app.</p>
+
+<h3 id="limits">Limitations</h3>
+<p>Cowork and claude.ai run code in a cloud sandbox, not on your computer. The ZIP therefore contains <!--INCLUDED--> of <!--COUNT--> skills. These are missing:</p>
+<ul>
+<!--LEFT-OUT-->
+</ul>
+<p>The other skills work with limits:</p>
+<ul>
+<li>They see only the files that you upload or connect, so a review can miss the rest of the project.</li>
+<li>Builds and tests may not run, because the sandbox may not be able to download what they need. Run them yourself before you trust a fix.</li>
+<li><a href="skills/auth-login-debug.html">auth-login-debug</a> works from configuration, logs and HAR files. It cannot reach your local application or capture calls between servers.</li>
+<li>A shared policy in your home folder or in <code>AUTH_POLICY_SHARED</code> is not found. Add the policy file to the chat or task.</li>
+<li>The helper scripts need Node.js 22.18 or newer, or Bun, in the sandbox. Without it, the skills say so and check by hand, which is less reliable.</li>
+<li>There are no automatic updates. Upload the new ZIP after a release.</li>
+</ul>
+</section>
+
+<section id="other" class="install">
+<h2>Other apps</h2>
+<p>For any app that accepts skills as <code>SKILL.md</code> folders: unpack <a href="https://github.com/Kikkirej/auth-skill-collection/releases/latest/download/auth-skills.zip">auth-skills.zip</a> and add the folders inside <code>skills</code> the way your app asks for. Always add <code>auth-policy</code>, because the other skills use it. The limitations above apply to every app that runs skills in a sandbox.</p>
+</section>
+
+<section id="manual" class="install">
+<h2>From a git clone</h2>
+<p>Works for any agent that reads <code>SKILL.md</code> folders. Skills are symlinked, so <code>git pull</code> updates all of them. The install scripts warn you if neither Node.js nor Bun is found.</p>
+<div class="systems">
+<div>
+<h3>Linux and macOS</h3>
+<pre><code>git clone https://github.com/Kikkirej/auth-skill-collection.git
+cd auth-skill-collection
+scripts/install.sh --agent claude</code></pre>
+<p>For any other directory, use <code>--target ./.github/skills</code> instead of <code>--agent</code>.</p>
+</div>
+<div>
+<h3>Windows PowerShell</h3>
+<pre><code>git clone https://github.com/Kikkirej/auth-skill-collection.git
+cd auth-skill-collection
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Agent claude</code></pre>
+<p>It uses directory junctions and needs no admin rights. For any other directory, use <code>-Target C:\path\to\skills</code> instead of <code>-Agent</code>.</p>
+</div>
+</div>
+<p>Agents: <code>claude</code>, <code>codex</code>, <code>copilot</code>, <code>cursor</code>.</p>
+</section>
+
+<section id="update" class="install">
+<h2>Update or uninstall</h2>
+<table class="upkeep">
+<thead><tr><th>Method</th><th>Update</th><th>Uninstall</th></tr></thead>
+<tbody>
+<tr><th scope="row">npx</th><td><code>npx skills update</code></td><td><code>npx skills remove -g</code></td></tr>
+<tr><th scope="row">Claude Code plugin</th><td><code>/plugin marketplace update auth-skill-collection</code>, then <code>/plugin update auth-skills@auth-skill-collection</code></td><td><code>/plugin uninstall auth-skills@auth-skill-collection</code></td></tr>
+<tr><th scope="row">Claude Desktop, Cowork, claude.ai</th><td>Upload the new <code>auth-skills.zip</code></td><td>Remove the plugin under <em>Plugins</em></td></tr>
+<tr><th scope="row">Git clone</th><td><code>git pull</code>, then rerun the install script to link newly added skills</td><td>Rerun the install script with <code>--uninstall</code> (<code>-Uninstall</code> on Windows)</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer>Licensed under <a href="https://github.com/Kikkirej/auth-skill-collection/blob/main/LICENSE">EUPL-1.2</a></footer>
+</body>
+</html>

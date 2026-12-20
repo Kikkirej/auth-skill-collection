@@ -114,64 +114,26 @@
 
 <section id="install" class="install">
 <h2>Install it yourself</h2>
-<p>Every method below installs all skills of the collection.</p>
-<p>The skills work without extra software. Their helper scripts, such as the auth policy check, need <a href="https://nodejs.org">Node.js</a> 22.18 or newer, or <a href="https://bun.sh">Bun</a>. The manual install scripts warn you if neither is found.</p>
+<p>Both methods install all skills of the collection.</p>
+<p>The skills work without extra software. Their helper scripts, such as the auth policy check, need <a href="https://nodejs.org">Node.js</a> 22.18 or newer, or <a href="https://bun.sh">Bun</a>.</p>
 <dl class="agents">
 <div id="any">
 <dt>Any agent (npx)</dt>
 <dd><pre><code>npx skills add Kikkirej/auth-skill-collection -g</code></pre>
-<p>Requires Node.js. Detects installed agents and links the skills into each of them.</p></dd>
+<p>Requires Node.js. Detects installed agents and links the skills into each of them. For only one agent, add <code>-a</code> and its name: <code>claude-code</code>, <code>codex</code>, <code>cursor</code> (Grok Build) or <code>github-copilot</code>.</p></dd>
 </div>
 <div id="claude">
-<dt>Claude Code</dt>
+<dt>Claude Code plugin</dt>
 <dd><pre><code>/plugin marketplace add Kikkirej/auth-skill-collection
 /plugin install auth-skills@auth-skill-collection</code></pre>
-<p>Run both inside Claude Code. Or use npx:</p>
-<pre><code>npx skills add Kikkirej/auth-skill-collection -g -a claude-code</code></pre></dd>
+<p>Run both inside Claude Code.</p></dd>
 </div>
-<div id="codex">
-<dt>Codex</dt>
-<dd><pre><code>npx skills add Kikkirej/auth-skill-collection -g -a codex</code></pre></dd>
-</div>
-<div id="cursor">
-<dt>Grok Build (fka Cursor)</dt>
-<dd><pre><code>npx skills add Kikkirej/auth-skill-collection -g -a cursor</code></pre></dd>
-</div>
-<div id="copilot">
-<dt>GitHub Copilot</dt>
-<dd><pre><code>npx skills add Kikkirej/auth-skill-collection -g -a github-copilot</code></pre></dd>
+<div id="more">
+<dt>Other ways</dt>
+<dd><p><a href="install.html#desktop">Claude Desktop, Cowork and similar apps</a>, <a href="install.html#manual">a git clone</a>, or <a href="install.html#update">update and uninstall</a>.</p>
+<p>The skills fit best in a coding agent, which can read your project, fix it and run its tests. The desktop apps get fewer skills, with limits.</p></dd>
 </div>
 </dl>
-
-<h3 id="manual">From a git clone</h3>
-<p>Works for any agent that reads <code>SKILL.md</code> folders. Skills are symlinked, so <code>git pull</code> updates all of them.</p>
-<div class="systems">
-<div>
-<h4>Linux and macOS</h4>
-<pre><code>git clone https://github.com/Kikkirej/auth-skill-collection.git
-cd auth-skill-collection
-scripts/install.sh --agent claude</code></pre>
-<p>For any other directory, use <code>--target ./.github/skills</code> instead of <code>--agent</code>.</p>
-</div>
-<div>
-<h4>Windows PowerShell</h4>
-<pre><code>git clone https://github.com/Kikkirej/auth-skill-collection.git
-cd auth-skill-collection
-powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Agent claude</code></pre>
-<p>It uses directory junctions and needs no admin rights. For any other directory, use <code>-Target C:\path\to\skills</code> instead of <code>-Agent</code>.</p>
-</div>
-</div>
-<p>Agents: <code>claude</code>, <code>codex</code>, <code>copilot</code>, <code>cursor</code>.</p>
-
-<h3 id="update">Update or uninstall</h3>
-<table class="upkeep">
-<thead><tr><th>Method</th><th>Update</th><th>Uninstall</th></tr></thead>
-<tbody>
-<tr><th scope="row">npx</th><td><code>npx skills update</code></td><td><code>npx skills remove -g</code></td></tr>
-<tr><th scope="row">Claude Code plugin</th><td><code>/plugin marketplace update auth-skill-collection</code>, then <code>/plugin update auth-skills@auth-skill-collection</code></td><td><code>/plugin uninstall auth-skills@auth-skill-collection</code></td></tr>
-<tr><th scope="row">Git clone</th><td><code>git pull</code>, then rerun the install script to link newly added skills</td><td>Rerun the install script with <code>--uninstall</code> (<code>-Uninstall</code> on Windows)</td></tr>
-</tbody>
-</table>
 </section>
 
 <section id="add" class="add">

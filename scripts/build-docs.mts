@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   evaluate, parameters, readSchema, SCOPES, type Json, type JsonObject, type Layer, type Schema,
 } from "../skills/auth-policy/scripts/policy.mts";
+import { NOT_IN_PLUGIN_ZIP } from "./build-plugin.mts";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const out = join(root, "_site");
@@ -206,6 +207,11 @@ const groups = KINDS.filter(({ rows }) => rows.length).map(({ id, title, text, r
 
 write("index.html", fill(read("docs/index.template.html"), {
   SKILLS: groups.join("\n"), COUNT: String(total), DEMO: policyDemo(), SCOPES: scopeRows(), TOTAL: String(known.size),
+}));
+const leftOut = Object.entries(NOT_IN_PLUGIN_ZIP);
+write("install.html", fill(read("docs/install.template.html"), {
+  COUNT: String(total), INCLUDED: String(total - leftOut.length),
+  "LEFT-OUT": leftOut.map(([name, reason]) => `<li><a href="skills/${name}.html">${name}</a>: ${escape(reason)}</li>`).join("\n"),
 }));
 for (const file of ["style.css", "site.js"]) copyFileSync(join(root, "docs", file), join(out, file));
 write(".nojekyll", "");

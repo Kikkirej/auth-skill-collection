@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { NOT_IN_PLUGIN_ZIP } from "../scripts/build-plugin.mts";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const WINDOWS = process.platform === "win32";
@@ -26,7 +27,7 @@ function copyTest(name: string, body: (copy: string, temp: string) => void, opti
     try {
       const copy = join(temp, "copy");
       cpSync(ROOT, copy, {
-        recursive: true, filter: (path) => ![".git", "_site", "node_modules"].includes(basename(path)),
+        recursive: true, filter: (path) => ![".git", "_site", "_dist", "node_modules"].includes(basename(path)),
       });
       body(copy, temp);
     } finally {
@@ -106,6 +107,36 @@ copyTest("docs build", (copy) => {
   ]) assert.ok(group(id).includes(`href="skills/${name}.html"`), name);
   assert.ok(read("skills", "auth-policy.html")
     .includes("<code>accessTokenMaxLifetime</code></td><td><code>PT10M</code>"));
+
+  const page = read("install.html");
+  assert.ok(!page.includes("<!--"));
+  assert.ok(read("index.html").includes('href="install.html#desktop"'));
+  for (const name of Object.keys(NOT_IN_PLUGIN_ZIP)) assert.ok(page.includes(`<li><a href="skills/${name}.html">`), name);
+  // Links between the two pages must lead to an existing section.
+  for (const [from, to] of [["index.html", "install.html"], ["install.html", "index.html"]]) {
+    for (const [, id] of read(from).matchAll(new RegExp(`href="${to}#([^"]+)"`, "g"))) {
+      assert.ok(read(to).includes(`id="${id}"`), `${from} links to ${to}#${id}`);
+    }
+  }
+});
+
+copyTest("plugin for Claude Desktop and Cowork", (copy) => {
+  const build = () => run(process.execPath, [join(copy, "scripts", "build-plugin.mts")]);
+  const { status, output } = build();
+  assert.equal(status, 0, output);
+  const plugin = join(copy, "_dist", "auth-skills");
+  assert.deepEqual(readdirSync(plugin).sort(), [".claude-plugin", "LICENSE", "skills"]);
+  assert.deepEqual(readdirSync(join(plugin, ".claude-plugin")), ["plugin.json"]);
+  // Every skill is in the plugin, unless it is listed with a reason.
+  assert.deepEqual(readdirSync(join(plugin, "skills")).sort(), SKILLS.filter((name) => !(name in NOT_IN_PLUGIN_ZIP)));
+  for (const path of ["SKILL.md", "scripts/policy.mts", "references/default-policy.json"]) {
+    assert.ok(existsSync(join(plugin, "skills", "auth-policy", path)), path);
+  }
+
+  rmSync(join(copy, "skills", Object.keys(NOT_IN_PLUGIN_ZIP)[0]), { recursive: true });
+  const broken = build();
+  assert.notEqual(broken.status, 0, broken.output);
+  assert.match(broken.output, /unknown skills/);
 });
 
 function install(

@@ -1,14 +1,15 @@
 # AGENTS.md
 
-Collection of authentication/authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC) for AI coding agents, distributed as one package: Claude Code plugin + marketplace, `npx skills`, or `scripts/install.sh`. Agent-neutral: Claude Code, Codex, Grok Build (fka Cursor) and GitHub Copilot are supported equally; do not favour one in docs.
+Collection of authentication/authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC) for AI coding agents, distributed as one package: Claude Code plugin + marketplace, `npx skills`, `scripts/install.sh`, or a plugin ZIP for Claude Desktop and Cowork. Agent-neutral: Claude Code, Codex, Grok Build (fka Cursor) and GitHub Copilot are supported equally; do not favour one in docs.
 
 ## Layout
 
 - `skills/<name>/SKILL.md` is the only place skill content lives (optional `references/`, `scripts/` inside the skill folder). Never duplicate skills per agent.
 - `.claude-plugin/plugin.json` and `marketplace.json` are packaging. Edit only `version` (keep both equal) unless packaging changes.
 - `scripts/validate.mts` validates skills and manifests; `scripts/build-docs.mts` builds the Pages site into `_site/` (ignored); `scripts/install.sh` (Linux, macOS) and `scripts/install.ps1` (Windows) link skills into agent dirs.
+- `scripts/build-plugin.mts` stages the plugin for Claude Desktop and Cowork in `_dist/` (ignored) and holds `NOT_IN_PLUGIN_ZIP`, the list of skills left out. `.github/workflows/release.yml` packs it as `auth-skills.zip` and attaches it to every published GitHub release.
 - `skills/auth-policy/` owns the policy all skills follow: default, schema (parameters, scopes, stricter direction) and the helper `scripts/policy.mts`.
-- `docs/` holds the site templates, CSS and `site.js`, and `docs/skills/<name>.html` one page per skill. The skill list, policy demo, area table and parameter tables are generated.
+- `docs/` holds the site templates (`index`, `install` for the desktop apps and the git clone, `skill`), CSS and `site.js`, and `docs/skills/<name>.html` one page per skill. The skill list, policy demo, area table and parameter tables are generated.
 - `tests/` holds the unit tests; `.github/workflows/test.yml` runs them.
 - `package.json` states the required Node.js and Bun versions and script shortcuts. It has no packages.
 - `llms.txt` holds the agent-readable install instructions behind the "paste into your agent" prompt (README and site). Keep it in sync with the install scripts and agent directory table; its URL is on `main`, so do not rename it.
@@ -20,9 +21,10 @@ Collection of authentication/authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC)
 2. Keep the body concise; move long material to `references/`.
 3. Add a `## Policy` section with `Policy scope:` (see README.adoc, Adding a skill). Refer to policy parameters instead of hard-coding numbers they cover.
 4. Create/update the docs page `docs/skills/<name>.html`.
-5. Run `node scripts/validate.mts` and `node --test "tests/*.test.mts"` (both must pass; with Bun: `bun scripts/validate.mts` and `bun test`).
-6. Add/update the row in the README.adoc skill table.
-7. Bump the skill's `metadata.version` and the collection `version` in both manifests (semver, see Rules).
+5. Decide whether the skill works in Claude Desktop and Cowork (see Rules). New skills are added to the ZIP automatically; do nothing if it works. Name a partial limit under Limitations in `docs/install.template.html` and README.adoc.
+6. Run `node scripts/validate.mts` and `node --test "tests/*.test.mts"` (both must pass; with Bun: `bun scripts/validate.mts` and `bun test`).
+7. Add/update the row in the README.adoc skill table.
+8. Bump the skill's `metadata.version` and the collection `version` in both manifests (semver, see Rules).
 
 ## Rules
 
@@ -33,8 +35,15 @@ Collection of authentication/authorization skills (OIDC, OAuth2, JWT, RBAC/ABAC)
 - Every skill that reviews or checks something always writes a report file, following its `references/report-template.md`, also if the result is incomplete or clean.
 - Policy settings for a single product go into a section and scope of their own (`keycloak`), listed in `PRODUCT_SCOPES` in `policy.mts`. Only skills for this product use the scope, and a policy for other projects never mentions it.
 - Every skill has a page at `docs/skills/<name>.html`, written for people; create or update it whenever the skill changes. Do not copy the skill's instructions into it. The start page lists only its summary and first example prompt, grouped by the end of the skill name (`KINDS` in `build-docs.mts`), so that it stays short with many skills.
+- Every skill that works in Claude Desktop and Cowork must be in the plugin ZIP:
+  - A skill works there if its main task can be done in a cloud sandbox, with only the files the user provides: no open network access, no local server and no software on the user's computer.
+  - If only a part does not work, such as a helper script or a live request, the skill stays in the ZIP and needs a fallback for that part.
+  - Only if the main task cannot work, add the skill to `NOT_IN_PLUGIN_ZIP` with a reason written for users; the install page shows it. Never leave a skill out without a reason, or only because it works better in a coding agent.
+  - Check this again whenever a skill changes, and remove its entry once it works.
+  - Never write a second list or a fixed number of included or left-out skills. The ZIP, the install page and the tests read this one.
+- Docs for the desktop apps always name the limitations and recommend coding agents as the better fit, without favouring one agent.
 - Every test must also run in GitHub Actions. Write unit tests with `node:test` in `tests/*.test.mts`, where `.github/workflows/test.yml` discovers them; add any other kind of test to that workflow in the same change.
-- README is AsciiDoc; keep install wording identical to the site (`docs/index.template.html`) when changing either.
+- README is AsciiDoc; keep install wording identical to the site (`docs/index.template.html`, `docs/install.template.html`) when changing either.
 - Commits: conventional commits with a gitmoji prefix (`✨ feat(skills): ...`, `📝 docs: ...`, `🐛 fix: ...`, `🔧 chore: ...`). Do not push unless asked.
 - Everything that runs on the computer where the skills are used (scripts inside `skills/`) is written in TypeScript, not Python. It must run directly with Node.js 22.18+ and with Bun, without a build step or packages. This does not apply to the docs site and its build, which may use other languages, tools and packages. For these scripts:
   - Import only `node:` modules and own files, never `Bun.*` or `bun:` modules. Import own files with their `.mts` extension.
