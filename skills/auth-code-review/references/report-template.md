@@ -77,7 +77,7 @@ IDs: `P1`, `P2`... for policy deviations, `F1`, `F2`... for other findings. Find
 | Layer | Source | Used |
 | --- | --- | --- |
 | Default | <auth-policy skill version, path inside the skill> | Yes |
-| Shared | <path, and whether from `extends`, `AUTH_POLICY_SHARED` or the home folder> | <Yes / None found> |
+| Shared | <path or address, for git with the commit, and whether from `extends`, `AUTH_POLICY_SHARED` or the home folder> | <Yes / None found> |
 | Project | <path> | <Yes / None found> |
 
 Scopes checked: <client, api, ...> because <reason>. Scopes left out: <...> because <reason>.

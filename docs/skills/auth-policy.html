@@ -9,7 +9,7 @@
 
 <h2>The policy file</h2>
 <p>The policy is a JSON file with your security requirements: password rules, token lifetimes, MFA and more. Without one, the skills use the safe default shipped with the collection.</p>
-<p>Save yours as <code>auth-policy.json</code> in the repository root. List only what differs from the default.</p>
+<p>Save yours as <code>auth-policy.json</code> in the repository root or in a <code>.auth</code> folder there, but not in both. List only what differs from the default.</p>
 <pre><code>{
   "schemaVersion": 1,
   "extends": "../company-policies/auth-policy.json",
@@ -24,11 +24,25 @@
 <h2 id="share">Share a policy between projects</h2>
 <p>The project policy overrides the shared policy, and the shared policy overrides the default. Both files have the same format. The skills take the shared policy from the first of these that is set:</p>
 <ol>
-<li><code>extends</code> in the project policy. Use forward slashes on every operating system.</li>
-<li>The <code>AUTH_POLICY_SHARED</code> environment variable, for example in CI.</li>
+<li><code>extends</code> in the project policy: a path or a remote address. A relative path starts at the folder of the policy file, so from <code>.auth</code> it needs one more <code>../</code>. Use forward slashes on every operating system.</li>
+<li>The <code>AUTH_POLICY_SHARED</code> environment variable, for example in CI: a path or a remote address.</li>
 <li><code>.auth-policy/auth-policy.json</code> in your home folder.</li>
 </ol>
-<p>The skills read local files only. Distribute a shared policy with git, for example as a checkout next to your projects or as a submodule.</p>
+
+<h3 id="remote">Use a remote policy</h3>
+<p>From a web server:</p>
+<pre><code>"extends": "https://policies.example.com/auth-policy.json"</code></pre>
+<p>From a git repository, over HTTPS or SSH:</p>
+<pre><code>"extends": "git+https://git.example.com/team/policies.git#v1.2.0:web/auth-policy.json"
+"extends": "git+git@git.example.com:team/policies.git#v1.2.0:web/auth-policy.json"</code></pre>
+<p>After <code>#</code> comes a branch, a tag or a full commit hash, then <code>:</code> and the path in the repository. Without them, the skills use <code>auth-policy.json</code> on the default branch.</p>
+<ul>
+<li>Use a tag or a commit hash if the requirements should change only when you change the project. Branches and web addresses always give you the current version.</li>
+<li>Use a git repository for private policies. Git must be installed, and it signs in with your usual credentials. Never put a password or token into the address.</li>
+<li>Web addresses must use HTTPS. Plain HTTP works only for <code>localhost</code>.</li>
+<li>The policy is fetched on every check and not stored. If that fails, the check stops with an error instead of using weaker rules.</li>
+<li>If the policy cannot be fetched, your agent offers you to provide the file yourself: attach it, paste it or name its path. When you run the check yourself, add <code>--shared path/to/copy.json</code>.</li>
+</ul>
 
 <h2>Allow a weaker value</h2>
 <p>If a project sets a weaker value than the shared policy or the default, the skills use it but warn you. Add an entry to <code>exceptions</code> to record the reason. It silences the warning until its end date.</p>

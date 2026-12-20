@@ -2,7 +2,7 @@
 name: auth-code-review
 description: Review the authentication and authorization of any project, in any language and framework, and write a Markdown report with a summary, policy compliance, other findings and an overview of what is secured how. Hands the parts that a specialised auth skill covers (for example Spring Security or Keycloak) to that skill; for everything else it reads the documentation of the frameworks in use, reconstructs the effective configuration and checks the implementation. Compares with an earlier report and respects accepted risks in .auth-exceptions. Use when asked to audit, review or document login, tokens, sessions, passwords, roles or access control in code, and when no skill exists for the framework at hand. Not for writing a new security configuration, and not a general code review.
 metadata:
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Auth code review
