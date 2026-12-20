@@ -180,17 +180,19 @@ for (const folder of readdirSync(join(root, "skills")).sort()) {
   const field = (pattern: RegExp) => frontmatter.match(pattern)?.[1].trim() ?? "";
   const name = field(/^name:(.*)$/m), version = field(/^\s+version:(.*)$/m);
   const content = read(`docs/skills/${name}.html`);
-  // The start page shows the summary and the first example prompt of each docs page. Its search covers all prompts.
+  // The start page shows the first sentence of the summary and the first example prompt of each docs page.
+  // Its search covers the whole summary and all prompts.
   const summary = content.match(/^<p>(.*?)<\/p>/s)?.[1];
   const prompts = content.match(/<ul class="prompts">(.*?)<\/ul>/s)?.[1];
   const example = prompts?.match(/<li>(.*?)<\/li>/s)?.[1];
   if (!summary || !prompts || !example) {
     throw new Error(`docs/skills/${name}.html: must start with a <p> summary and contain a <ul class="prompts"> with an example`);
   }
-  const search = prompts.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").replaceAll('"', "&quot;").trim();
+  const short = summary.match(/^.*?[.!?](?=\s+[A-Z]|$)/s)?.[0] ?? summary;
+  const search = `${summary} ${prompts}`.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").replaceAll('"', "&quot;").trim();
   KINDS.find((kind) => kind.names.test(name))!.rows.push(
     `<li data-search="${search}"><h4><a href="skills/${name}.html">${escape(name)}</a></h4>\n`
-    + `<p>${summary}</p>\n<p class="example">${example}</p></li>`);
+    + `<p>${short}</p>\n<p class="example">${example}</p></li>`);
   write(`skills/${name}.html`, fill(read("docs/skill.template.html"), {
     NAME: escape(name),
     VERSION: escape(version),
@@ -202,11 +204,13 @@ for (const folder of readdirSync(join(root, "skills")).sort()) {
 }
 
 const total = KINDS.reduce((sum, { rows }) => sum + rows.length, 0);
-const groups = KINDS.filter(({ rows }) => rows.length).map(({ id, title, text, rows }) =>
+const filled = KINDS.filter(({ rows }) => rows.length);
+const links = filled.map(({ id, title, rows }) => `<a href="#${id}">${title} <span>${rows.length}</span></a>`);
+const groups = filled.map(({ id, title, text, rows }) =>
   `<section class="group" id="${id}">\n<div><h3>${title}</h3>\n<p>${text}</p></div>\n<ul>\n${rows.join("\n")}\n</ul>\n</section>`);
 
 write("index.html", fill(read("docs/index.template.html"), {
-  SKILLS: groups.join("\n"), COUNT: String(total), DEMO: policyDemo(), SCOPES: scopeRows(), TOTAL: String(known.size),
+  KINDS: links.join("\n"), SKILLS: groups.join("\n"), COUNT: String(total), DEMO: policyDemo(), SCOPES: scopeRows(), TOTAL: String(known.size),
 }));
 const leftOut = Object.entries(NOT_IN_PLUGIN_ZIP);
 write("install.html", fill(read("docs/install.template.html"), {

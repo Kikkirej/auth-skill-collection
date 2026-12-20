@@ -41,7 +41,13 @@ if (find) {
       row.hidden = !words.every((word) => text.includes(word));
       if (!row.hidden) shown++;
     }
-    for (const group of document.querySelectorAll(".group")) group.hidden = !group.querySelector("li:not([hidden])");
+    for (const group of document.querySelectorAll(".group")) {
+      const matches = group.querySelectorAll("li:not([hidden])").length;
+      group.hidden = !matches;
+      const link = document.querySelector(`.kinds a[href="#${group.id}"]`);
+      link.hidden = !matches;
+      link.querySelector("span").textContent = matches;
+    }
     find.querySelector("[role=status]").textContent = !shown ? "No skill matches. Try another word."
       : words.length ? `${shown} of ${rows.length} skills` : `${rows.length} skills`;
   };
