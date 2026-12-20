@@ -54,9 +54,12 @@ class Fixture {
   }
 }
 
-/** Every test gets its own home folder and repository. */
-function policyTest(name: string, body: (f: Fixture) => void | Promise<void>) {
-  test(name, async () => {
+/** For tests that start git many times, which is slow on Windows. */
+const GIT_TIMEOUT = 120_000;
+
+/** Every test gets its own home folder and repository. Bun would stop a test after 5 seconds. */
+function policyTest(name: string, body: (f: Fixture) => void | Promise<void>, timeout = 30_000) {
+  test(name, { timeout }, async () => {
     const fixture = new Fixture();
     try {
       await body(fixture);
@@ -414,21 +417,23 @@ policyTest("shared policy from a web server", async (f) => {
   }
 });
 
-policyTest("shared policy from a git repository", async (f) => {
-  for (const format of ["sha256", "sha1"]) {
+for (const format of ["sha1", "sha256"]) {
+  policyTest(`shared policy from a git repository (${format})`, async (f) => {
     const { address, first } = gitRepository(f, format);
-    for (const [fragment, lifetime] of [["", "PT3M"], ["#v1", "PT4M"], [`#${first}`, "PT4M"], ["#v2:teams/web.json", "PT2M"]]) {
+    const cases = [["", "PT3M"], ["#v1", "PT4M"], [`#${first}`, "PT4M"], ["#v2:teams/web.json", "PT2M"]];
+    for (const [fragment, lifetime] of cases) {
       f.project({ extends: address + fragment });
-      assert.equal((await f.run()).values.get("tokens.accessTokenMaxLifetime"), lifetime, format + fragment);
+      const layers = await f.layers();
+      assert.equal(evaluate(layers, [], [], TODAY).values.get("tokens.accessTokenMaxLifetime"), lifetime, fragment);
+      if (fragment === "#v1") assert.ok(layers[1].path.endsWith(`#v1:auth-policy.json (commit ${first})`));
     }
-    f.project({ extends: `${address}#v1` });
-    assert.ok((await f.layers())[1].path.endsWith(`#v1:auth-policy.json (commit ${first})`));
+    if (format !== "sha1") return; // the errors do not depend on the format
     for (const fragment of ["#nope", "#v1:nope.json", "#v1:teams", "#v1:chained.json"]) {
       f.project({ extends: address + fragment });
       await assert.rejects(f.layers(), PolicyError, fragment);
     }
-  }
-});
+  }, GIT_TIMEOUT);
+}
 
 policyTest("named shared source replaces the configured one", async (f) => {
   f.project({ extends: "https://policies.invalid/auth-policy.json" });
@@ -461,4 +466,4 @@ policyTest("command line", async (f) => {
   const shown = main("show", "--shared", `${gitRepository(f).address}#v1`);
   assert.equal(shown.status, 0, shown.stderr);
   assert.ok(shown.stdout.includes('accessTokenMaxLifetime = "PT4M"  [shared]'), shown.stdout);
-});
+}, GIT_TIMEOUT);

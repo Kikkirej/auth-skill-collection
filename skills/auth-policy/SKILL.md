@@ -2,7 +2,7 @@
 name: auth-policy
 description: Create, change, check or explain the auth policy (auth-policy.json) that sets security requirements for all skills in this collection, such as password rules, token and session lifetimes, allowed grants and algorithms, MFA, lockout, authorization and audit. Use when a team wants to define or review such requirements, share them between projects, record an exception, or when another auth skill needs to resolve the policy.
 metadata:
-  version: 2.2.0
+  version: 2.2.1
 ---
 
 # Auth policy
