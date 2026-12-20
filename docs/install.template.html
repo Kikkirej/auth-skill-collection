@@ -55,7 +55,7 @@
 <li>They see only the files that you upload or connect, so a review can miss the rest of the project.</li>
 <li>Builds and tests may not run, because the sandbox may not be able to download what they need. Run them yourself before you trust a fix.</li>
 <li><a href="skills/auth-login-debug.html">auth-login-debug</a> works from configuration, logs and HAR files. It cannot reach your local application or capture calls between servers.</li>
-<li>A shared policy in your home folder or in <code>AUTH_POLICY_SHARED</code> is not found. Add the policy file to the chat or task.</li>
+<li>A shared policy in your home folder or in <code>AUTH_POLICY_SHARED</code> is not found. Add the policy file to the chat or task. If the sandbox cannot reach a remote policy, the skills offer you to do the same.</li>
 <li>The helper scripts need Node.js 22.18 or newer, or Bun, in the sandbox. Without it, the skills say so and check by hand, which is less reliable.</li>
 <li>There are no automatic updates. Upload the new ZIP after a release.</li>
 </ul>

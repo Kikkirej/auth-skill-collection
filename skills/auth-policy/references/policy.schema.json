@@ -16,7 +16,7 @@
       "enum": [1]
     },
     "extends": {
-      "description": "Path to a shared policy: relative to this file, absolute, or starting with ~/. Use forward slashes. Not allowed in a shared policy.",
+      "description": "Shared policy. A path relative to this file, absolute, or starting with ~/, with forward slashes; or https://HOST/PATH; or git+REMOTE#REF:PATH for a file in a git repository. Must not contain credentials. Not allowed in a shared policy.",
       "type": "string",
       "minLength": 1
     },

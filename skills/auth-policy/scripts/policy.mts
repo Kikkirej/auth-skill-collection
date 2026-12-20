@@ -3,13 +3,14 @@
  * Show or check the auth policy that applies to a project.
  *
  * Layers: shipped default < shared policy < project policy.
- * Needs Node.js 22.18+ or Bun and nothing else. See ../SKILL.md for the rules.
+ * Needs Node.js 22.18+ or Bun, and git only for a shared policy in a git repository. See ../SKILL.md for the rules.
  */
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { isRemote, loadRemote } from "./remote.mts";
 
 const SCRIPT = realpathSync(fileURLToPath(import.meta.url));
 export const REFERENCES = join(dirname(dirname(SCRIPT)), "references");
@@ -92,10 +93,12 @@ function duplicateKey(text: string): string | undefined {
   return undefined;
 }
 
-export function readJson(path: string): JsonObject {
+export const readJson = (path: string) => parseJson(path, () => readFileSync(path));
+
+function parseJson(path: string, read: () => Uint8Array): JsonObject {
   let data: Json;
   try {
-    const text = new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(path)); // also drops a byte order mark
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(read()); // also drops a byte order mark
     data = JSON.parse(text);
     const duplicate = duplicateKey(text);
     if (duplicate !== undefined) throw new Error(`duplicate key '${duplicate}'`);
@@ -188,12 +191,17 @@ export function weaker(value: Json, old: Json, schema: Schema): boolean {
   return rule === "lower" ? a > b : a < b;
 }
 
-/** Nearest auth-policy.json up to the repository root; outside a repository only `start` itself. */
+/** Nearest auth-policy.json or .auth/auth-policy.json up to the repository root; outside a repository only in `start`. */
 function findProject(start: string): string | undefined {
   const folders = [realpathSync(start)];
   while (dirname(folders.at(-1)!) !== folders.at(-1)) folders.push(dirname(folders.at(-1)!));
   const root = Math.max(folders.findIndex((folder) => existsSync(join(folder, ".git"))), 0);
-  return folders.slice(0, root + 1).map((folder) => join(folder, FILE_NAME)).find(isFile);
+  for (const folder of folders.slice(0, root + 1)) {
+    const found = [join(folder, FILE_NAME), join(folder, ".auth", FILE_NAME)].filter(isFile);
+    if (found.length > 1) throw new PolicyError(`two project policies: ${found.join(" and ")}; keep only one`);
+    if (found.length) return found[0];
+  }
+  return undefined;
 }
 
 /** Leaves ".." to the operating system, which resolves it correctly behind symlinks. */
@@ -202,35 +210,51 @@ function resolvePath(text: string, base: string, home: string): string {
   return isAbsolute(text) ? text : base + sep + text;
 }
 
-/** Return the layers from weakest to strongest precedence. */
-export function loadLayers(
+/** Read a shared policy from a path or a remote address. */
+async function readShared(source: string, base: string, home: string, origin: string): Promise<Layer> {
+  if (!isRemote(source)) {
+    const path = resolvePath(source, base, home);
+    if (!isFile(path)) throw new PolicyError(`shared policy not found: ${path} (from ${origin})`);
+    return { name: "shared", path, data: readJson(path) };
+  }
+  try {
+    const { label, content } = await loadRemote(source);
+    return { name: "shared", path: label, data: parseJson(label, () => content) };
+  } catch (error) {
+    throw new PolicyError(`shared policy not loaded (from ${origin}): ${(error as Error).message}\n`
+      + "You can provide the file yourself: save a copy of the shared policy and add --shared FILE");
+  }
+}
+
+/** Return the layers from weakest to strongest precedence. `sharedSource` replaces the configured shared policy. */
+export async function loadLayers(
   cwd: string, projectFile?: string, env: Record<string, string | undefined> = process.env, home = homedir(),
-): Layer[] {
+  sharedSource?: string,
+): Promise<Layer[]> {
   const layers: Layer[] = [];
   const project = projectFile ? resolvePath(projectFile, cwd, home) : findProject(cwd);
   if (project) layers.push({ name: "project", path: project, data: readJson(project) });
 
-  let shared: string | undefined;
-  let origin = "";
+  let shared: Layer | undefined;
   const extended = layers.length ? own(layers[0].data, "extends") : undefined;
   const homePolicy = join(home, ".auth-policy", FILE_NAME);
-  if (project && extended !== undefined && extended !== null) {
+  if (sharedSource !== undefined) {
+    if (!sharedSource) throw new PolicyError("--shared must not be empty");
+    shared = await readShared(sharedSource, cwd, home, "--shared");
+  } else if (project && extended !== undefined && extended !== null) {
     if (typeof extended !== "string" || !extended || extended.includes("\\")) {
-      throw new PolicyError(`${project}: 'extends' must be a path with forward slashes`);
+      throw new PolicyError(`${project}: 'extends' must be a path with forward slashes or a remote address`);
     }
-    [shared, origin] = [resolvePath(extended, dirname(project), home), `'extends' in ${project}`];
+    shared = await readShared(extended, dirname(project), home, `'extends' in ${project}`);
   } else if (env.AUTH_POLICY_SHARED) {
-    [shared, origin] = [resolvePath(env.AUTH_POLICY_SHARED, cwd, home), "AUTH_POLICY_SHARED"];
+    shared = await readShared(env.AUTH_POLICY_SHARED, cwd, home, "AUTH_POLICY_SHARED");
   } else if (isFile(homePolicy)) {
-    [shared, origin] = [homePolicy, "home folder"];
+    shared = await readShared(homePolicy, cwd, home, "home folder");
   }
   if (shared) {
-    if (!isFile(shared)) throw new PolicyError(`shared policy not found: ${shared} (from ${origin})`);
-    const data = readJson(shared);
-    if (Object.hasOwn(data, "extends")) throw new PolicyError(`${shared}: a shared policy cannot use 'extends'`);
-    if (!project || realpathSync(shared) !== realpathSync(project)) {
-      layers.unshift({ name: "shared", path: shared, data });
-    }
+    if (Object.hasOwn(shared.data, "extends")) throw new PolicyError(`${shared.path}: a shared policy cannot use 'extends'`);
+    const same = project && isFile(shared.path) && realpathSync(shared.path) === realpathSync(project);
+    if (!same) layers.unshift(shared);
   }
 
   const shipped = join(REFERENCES, "default-policy.json");
@@ -398,6 +422,8 @@ Show or check the auth policy that applies to a project.
                   without it, keycloak is included only if a policy file has a keycloak section
   --key PATH      only this parameter or section, e.g. tokens or password.minLength (repeatable)
   --project FILE  project policy to use instead of searching for one
+  --shared SOURCE shared policy to use instead of the configured one: a file,
+                  https://HOST/PATH or git+REMOTE#REF:PATH
   --strict        also fail on weaker values without a valid exception
   -h, --help      show this help`;
 
@@ -409,6 +435,7 @@ function parseCommand(args: string[]) {
       scope: { type: "string", multiple: true, default: [] },
       key: { type: "string", multiple: true, default: [] },
       project: { type: "string" },
+      shared: { type: "string" },
       strict: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
@@ -423,7 +450,7 @@ function parseCommand(args: string[]) {
   return { ...options, command: positionals[0] };
 }
 
-function main(args: string[]): number {
+async function main(args: string[]): Promise<number> {
   let options: ReturnType<typeof parseCommand>;
   try {
     options = parseCommand(args);
@@ -437,7 +464,7 @@ function main(args: string[]): number {
   }
   let layers: Layer[], result: Evaluation;
   try {
-    layers = loadLayers(process.cwd(), options.project);
+    layers = await loadLayers(process.cwd(), options.project, process.env, homedir(), options.shared);
     result = evaluate(layers, options.scope, options.key);
   } catch (error) {
     if (!(error instanceof PolicyError)) throw error;
@@ -460,5 +487,5 @@ function main(args: string[]): number {
 
 // Skills are often installed as links, so compare real paths.
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === SCRIPT) {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 }
