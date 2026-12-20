@@ -1,0 +1,35 @@
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  plugin-zip:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # attach the ZIP to the release
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: latest
+      - name: Check that the tag matches the collection version
+        run: |
+          version="$(jq -r .version .claude-plugin/plugin.json)"
+          if [ "$TAG" != "$version" ]; then
+            echo "::error::Tag $TAG does not match $version in .claude-plugin/plugin.json"
+            exit 1
+          fi
+      - run: node scripts/build-plugin.mts
+      - name: Pack the plugin
+        working-directory: _dist/auth-skills
+        run: zip -r ../auth-skills.zip .
+      # The name has no version, so releases/latest/download/auth-skills.zip always works.
+      - run: gh release upload "$TAG" _dist/auth-skills.zip --clobber
